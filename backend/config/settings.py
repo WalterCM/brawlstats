@@ -19,7 +19,16 @@ SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-fallback-secret-key-change
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.getenv('DEBUG', 'True').lower() in ('true', '1', 't')
 
-ALLOWED_HOSTS = [h.strip() for h in os.getenv('ALLOWED_HOSTS', '*').split(',')]
+IS_VERCEL = os.getenv('VERCEL') == '1'
+
+ALLOWED_HOSTS = [h.strip() for h in os.getenv('ALLOWED_HOSTS', '*').split(',') if h.strip()]
+
+CSRF_TRUSTED_ORIGINS = [
+    o.strip() for o in os.getenv('CSRF_TRUSTED_ORIGINS', 'https://*.vercel.app').split(',') if o.strip()
+]
+
+# Brawl Stars API base URL (override with a static-IP proxy such as https://bsproxy.royaleapi.dev/v1 on serverless)
+BRAWL_API_BASE_URL = os.getenv('BRAWL_API_BASE_URL', 'https://api.brawlstars.com/v1').rstrip('/')
 
 # Application definition
 INSTALLED_APPS = [
@@ -76,13 +85,17 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 # Database configuration: Use DATABASE_URL from environment, fallback to local sqlite3
+# On serverless (Vercel) with Supabase Transaction Pooler (port 6543), use conn_max_age=0 and disable server-side cursors
+DB_CONN_MAX_AGE = int(os.getenv('DB_CONN_MAX_AGE', '0' if IS_VERCEL else '600'))
 DATABASES = {
     'default': dj_database_url.config(
         default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
-        conn_max_age=600,
-        conn_health_checks=True,
+        conn_max_age=DB_CONN_MAX_AGE,
+        conn_health_checks=not IS_VERCEL,
     )
 }
+if 'postgresql' in DATABASES['default'].get('ENGINE', ''):
+    DATABASES['default']['DISABLE_SERVER_SIDE_CURSORS'] = True
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [

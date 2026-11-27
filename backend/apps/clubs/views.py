@@ -1,5 +1,6 @@
 from rest_framework import viewsets, permissions, status, response
 from rest_framework.decorators import action
+from django.conf import settings
 from django.db import transaction
 
 from apps.core.permissions import IsSupabaseAuthenticated
@@ -85,7 +86,7 @@ class ClubViewSet(viewsets.ModelViewSet):
 
         if api_key:
             encoded_tag = club_tag.replace('#', '%23')
-            url = f"https://api.brawlstars.com/v1/clubs/{encoded_tag}"
+            url = f"{settings.BRAWL_API_BASE_URL}/clubs/{encoded_tag}"
             headers = {
                 "Authorization": f"Bearer {api_key}"
             }
@@ -400,7 +401,7 @@ class ClubViewSet(viewsets.ModelViewSet):
             ]
         else:
             encoded_tag = club.tag.replace('#', '%23')
-            url = f"https://api.brawlstars.com/v1/clubs/{encoded_tag}"
+            url = f"{settings.BRAWL_API_BASE_URL}/clubs/{encoded_tag}"
             headers = {
                 "Authorization": f"Bearer {api_key}"
             }

@@ -1,0 +1,85 @@
+# Brawl Stats — Draft Assistant, Match Logger & Club Dashboard
+
+Plataforma full-stack para el análisis competitivo de **Brawl Stars**: asistente de draft en tiempo real basado en suavizado bayesiano, registro automático de partidas y percepciones, estadísticas por brawler/mapa/modo y gestión de clubes con foro interno.
+
+---
+
+## Arquitectura y Stack
+
+* **Frontend:** React 19 + Vite 8 + React Router 7 + Vitest ([`frontend/`](./frontend/README.md))
+* **Backend:** Django 5 + Django REST Framework (`TokenAuthentication`) ([`backend/`](./backend/config/settings.py))
+* **Despliegue:** **Vercel** (Frontend estático + Backend Django WSGI serverless vía [`api/index.py`](./api/index.py) y [`vercel.json`](./vercel.json))
+* **Base de Datos:** **Supabase PostgreSQL** (Transaction Pooler puerto `6543` en producción; SQLite en desarrollo local)
+* **Scraper de Meta (Local):** Scripts en [`scraper/`](./scraper/README.md) usando `curl-cffi` (BrawlPlanet) y Playwright (Brawlify)
+
+Para el detalle del modelo matemático del motor de recomendaciones, consulta [`architecture_proposal.md`](./architecture_proposal.md).
+
+---
+
+## Módulos del Backend (`backend/apps/`)
+
+| App | Responsabilidad |
+| :--- | :--- |
+| `core` | `Player`, `Brawler`, `Map`, autenticación por Token DRF, `seed_catalog`, `sync_meta_stats` |
+| `brawlers` | Estadísticas globales y por mapa (`MetaBrawlerStats`, `MetaMapStats`, `MetaMatchup`) |
+| `matches` | Historial de partidas (`Match`), eventos de draft (`DraftEvent`), `adaptive_sync`, `ingest_club_matches` |
+| `drafting` | Percepciones subjetivas (`Perception`) y motor de sugerencias (`DraftSuggestionView`) |
+| `clubs` | Clubes (`Club`, `ClubMember`, `LinkRequest`, `ClubConfig`) y foro (`ForumCategory`, `ForumThread`, `ForumReply`) |
+
+---
+
+## Ejecución en Local
+
+### 1. Backend (Django)
+
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env   # Configura SECRET_KEY, BRAWL_STARS_API_KEY y opcionalmente DATABASE_URL
+python manage.py migrate
+python manage.py runserver
+```
+
+Si deseas cargar el respaldo de datos inicial en local o en Supabase:
+```bash
+python manage.py loaddata db_backup.json
+```
+
+### 2. Frontend (Vite)
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Vite expone el cliente en `http://localhost:5173` y redirige `/api/*` hacia `http://127.0.0.1:8000` (ver [`frontend/vite.config.js`](./frontend/vite.config.js)).
+
+---
+
+## Despliegue en Producción (Vercel + Supabase)
+
+### Variables de Entorno en Vercel
+
+| Variable | Descripción |
+| :--- | :--- |
+| `DATABASE_URL` | Cadena de conexión al **Transaction Pooler** de Supabase (puerto `6543`) |
+| `SECRET_KEY` | Clave secreta de Django para producción |
+| `DEBUG` | `False` |
+| `ALLOWED_HOSTS` | `.vercel.app` (o tu dominio personalizado) |
+| `BRAWL_STARS_API_KEY` | Token de `developer.brawlstars.com` con la IP del proxy autorizada |
+| `BRAWL_API_BASE_URL` | URL del proxy con IP fija (ej. `https://bsproxy.royaleapi.dev/v1`), ya que Vercel usa IPs dinámicas |
+
+> **Nota sobre Supabase:** El plan gratuito pausa la base de datos tras 7 días de inactividad total.
+
+---
+
+## Actualización del Meta (Scraper Local)
+
+El pipeline de scraping corre localmente (no en Vercel) y sincroniza brawlers, mapas y win/pick rates hacia la base de datos configurada en `backend/.env`:
+
+```bash
+./update_meta.sh
+```

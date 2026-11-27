@@ -1,5 +1,12 @@
 # 📐 Technical Architecture: Ranked Draft Assistant & Experience Logger
 
+> [!NOTE]
+> **Estado actual de implementación:** Este documento describe el diseño matemático original del motor de draft. El sistema implementado en [`backend/`](./backend/) incluye además:
+> - **Módulo de Clubes y Foro (`apps/clubs`):** `Club`, `ClubMember`, `LinkRequest`, `ClubConfig` (cálculo de seniority) y foro (`ForumCategory`, `ForumThread`, `ForumReply`).
+> - **Modelo de Draft (`apps/matches`):** Las selecciones y bloqueos se almacenan mediante `Match` + `DraftEvent` (`ban`/`pick`, `allied`/`enemy`, `order`) en lugar de `MatchPlayer`.
+> - **Autenticación:** DRF `TokenAuthentication` sobre `auth.User` vinculado a `Player`.
+> - **Infraestructura:** Frontend + Backend Django WSGI en **Vercel** ([`api/index.py`](./api/index.py)) conectado a **Supabase PostgreSQL** (Transaction Pooler). Consulta [`README.md`](./README.md) para la guía operativa actualizada.
+
 This document defines the software architecture, database schema, and mathematical algorithms for a personalized Brawl Stars Ranked Draft Assistant. The system implements a **multiplicative scoring model** using **Bayesian smoothing**, **confidence penalties**, **exponential time decay**, and a **post-match feedback loop** to serve dynamic pick/ban recommendations tailored to your playstyle.
 
 ---

@@ -1,139 +1,70 @@
-# Brawlify Scraper → BrawlPlanet Scraper
+# Scraper de Meta (BrawlPlanet + Brawlify)
 
-Script local para extraer estadísticas de brawlers por mapa desde `brawlplanet.com` y generar los archivos JSON que alimentan el pipeline de datos de Brawl Stats.
+Scripts locales para extraer estadísticas competitivas de brawlers por mapa y generar los archivos JSON que alimentan la base de datos de **Brawl Stats**.
 
-> **Fuente elegida: BrawlPlanet** — Datos de +100M partidas actualizados por hora. No usa browser (usa `curl-cffi` para emular el TLS fingerprint de Chrome y bypasear protecciones). El HTML es server-rendered (SSR Next.js), por lo que los datos están directamente en el DOM sin necesidad de ejecutar JavaScript.
+> **Nota:** Este módulo se ejecuta **únicamente en local** (no se despliega en Vercel). Los scripts escriben en `backend/apps/core/management/commands/` y luego `manage.py sync_meta_stats` carga los datos en la base de datos configurada en `backend/.env` (SQLite local o Supabase).
 
-## Requisitos
+---
+
+## Fuentes
+
+1. **`scrape_brawlplanet.py`** (Principal): Extrae datos SSR de `brawlplanet.com` usando `curl-cffi` (~26 mapas, ~35s, sin navegador).
+2. **`scrape_brawlify.py`** (Complementario): Extrae datos de Brawlify usando Playwright + Chromium.
+3. **`merge_sources.py`**: Combina ambas fuentes en los JSON finales.
+
+---
+
+## Requisitos e Instalación
 
 - Python 3.11+
-- `curl-cffi` (ya instalado en el `.venv` del backend)
-
-## Instalación (primera vez)
-
-```bash
-cd brawlstats/
-.venv/bin/pip install curl-cffi  # Solo si no está ya instalado
-```
-
-## Uso
-
-### Ejecución normal (26 mapas, ~35 segundos)
+- `curl-cffi` (para `scrape_brawlplanet.py`)
+- Dependencias de `scraper/requirements.txt` y `playwright install chromium` (solo si usas `scrape_brawlify.py`)
 
 ```bash
 cd scraper/
-/home/walter/Dev/brawlstats/backend/.venv/bin/python scrape_brawlplanet.py
+../backend/.venv/bin/pip install -r requirements.txt
 ```
 
-### Dry-run (solo 1 mapa, para validar)
+---
+
+## Uso
+
+### Pipeline completo recomendado (desde la raíz del repo)
 
 ```bash
-/home/walter/Dev/brawlstats/backend/.venv/bin/python scrape_brawlplanet.py --dry-run
+./update_meta.sh
 ```
 
-## Archivos generados
-
-El script escribe directamente en la carpeta de comandos de Django:
-
-| Archivo | Descripción |
-|---|---|
-| `../backend/apps/core/management/commands/maps_tiered_stats.json` | 26 mapas × 99 brawlers (354 KB) |
-| `../backend/apps/core/management/commands/brawlers_global_stats.json` | Promedio global por brawler (8.6 KB) |
-
-## Siguiente paso: Sincronizar con la DB
+### Ejecución manual paso a paso
 
 ```bash
+# 1. Extraer BrawlPlanet (usar --dry-run para validar 1 solo mapa)
+cd scraper/
+../backend/.venv/bin/python scrape_brawlplanet.py
+
+# 2. (Opcional) Extraer Brawlify y fusionar fuentes
+../backend/.venv/bin/python scrape_brawlify.py
+../backend/.venv/bin/python merge_sources.py
+
+# 3. Sincronizar con Django (SQLite o Supabase según backend/.env)
 cd ../backend/
 .venv/bin/python manage.py sync_meta_stats
 ```
 
-Resultado esperado:
-```
-Successfully ingested 98 global brawler meta stats.
-Successfully ingested 2548 map brawler stats. (0 maps skipped)
-```
-
-## Frecuencia recomendada
-
-Los mapas de BrawlPlanet se actualizan con cada rotación de ranked (**aprox. semanal**). Ejecutar el scraper + sync + commit de los JSONs con cada nueva rotación.
-
-## Troubleshooting
-
-**Brawler no encontrado en DB:**
-- Ejecutar primero `manage.py seed_catalog` para actualizar el catálogo
-- Brawlers muy nuevos (`Glowbert`) aún no están en la API de Brawlify
-
-**Mapa devuelve 404:**
-- El slug del mapa en BrawlPlanet cambió o el mapa rotó fuera del pool ranked
-- Actualizar `RANKED_MAP_POOL` en `scrape_brawlplanet.py` con los slugs actuales de `brawlplanet.com/powerleague`
-
-**Tabla vacía (0 brawlers):**
-- Esperar 30 segundos y reintentar — BrawlPlanet a veces tiene rate-limiting suave
-
-
-## Requisitos
-
-- Python 3.11+
-- Conexión a internet
-
-## Instalación (primera vez)
-
-```bash
-cd scraper/
-pip install -r requirements.txt
-playwright install chromium
-```
-
-## Uso
-
-### Ejecución normal (26 mapas)
-
-```bash
-python scrape_brawlify.py
-```
-
-### Dry-run (solo 1 mapa, para validar)
-
-```bash
-python scrape_brawlify.py --dry-run
-```
-
-### Con browser visible (para debugging)
-
-```bash
-python scrape_brawlify.py --no-headless
-```
+---
 
 ## Archivos generados
 
-El script escribe directamente en la carpeta de comandos de Django:
-
 | Archivo | Descripción |
-|---|---|
-| `../backend/apps/core/management/commands/maps_tiered_stats.json` | Stats por mapa (26 mapas × ~107 brawlers) |
+| :--- | :--- |
+| `../backend/apps/core/management/commands/maps_tiered_stats.json` | Estadísticas por mapa y brawler |
 | `../backend/apps/core/management/commands/brawlers_global_stats.json` | Promedio global por brawler |
 
-## Siguiente paso: Sincronizar con la DB
-
-```bash
-cd ../backend/
-.venv/bin/python manage.py sync_meta_stats
-```
-
-## Frecuencia recomendada
-
-Los datos de Brawlify se actualizan con cada rotación de mapas ranked (**aprox. semanal**). Se recomienda ejecutar el scraper y hacer commit de los JSONs actualizados con cada rotación.
+---
 
 ## Troubleshooting
 
-**El browser no carga / timeout:**
-- Ejecutar con `--no-headless` para ver qué pasa visualmente
-- Si aparece un captcha de Cloudflare, esperar unos minutos e intentar de nuevo
-
-**`playwright-stealth` no instalado:**
-- El script funciona sin él pero puede ser detectado por Cloudflare
-- Instalar con: `pip install playwright-stealth`
-
-**Mapa no encontrado (0 scrollables):**
-- Verificar que el map_id sigue activo en Brawlify
-- Los mapas pueden cambiar con cada season de ranked
+- **Brawler no encontrado en DB:** Ejecutar primero `manage.py seed_catalog` para actualizar el catálogo desde la API.
+- **Mapa devuelve 404 en BrawlPlanet:** El slug del mapa cambió o rotó fuera del pool Ranked; actualizar `RANKED_MAP_POOL` en `scrape_brawlplanet.py`.
+- **Tabla vacía (0 brawlers):** Esperar 30s y reintentar (rate-limiting suave).
+- **Cloudflare / timeout en `scrape_brawlify.py`:** Ejecutar con `--no-headless` para depurar visualmente.

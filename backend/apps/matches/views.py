@@ -1,4 +1,5 @@
 import re
+from django.conf import settings
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
@@ -184,7 +185,7 @@ class MatchViewSet(viewsets.ModelViewSet):
             )
 
         encoded_tag = player_tag.replace('#', '%23')
-        url = f"https://api.brawlstars.com/v1/players/{encoded_tag}/battlelog"
+        url = f"{settings.BRAWL_API_BASE_URL}/players/{encoded_tag}/battlelog"
         headers = {
             "Authorization": f"Bearer {api_key}"
         }
@@ -361,7 +362,7 @@ class MatchViewSet(viewsets.ModelViewSet):
             )
 
         encoded_tag = player_tag.replace('#', '%23')
-        url = f"https://api.brawlstars.com/v1/players/{encoded_tag}/battlelog"
+        url = f"{settings.BRAWL_API_BASE_URL}/players/{encoded_tag}/battlelog"
         headers = {"Authorization": f"Bearer {api_key}"}
 
         try:

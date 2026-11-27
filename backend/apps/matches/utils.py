@@ -1,6 +1,7 @@
 import re
 import os
 import requests
+from django.conf import settings
 from django.db import transaction
 from apps.core.models import Map, Brawler
 from apps.matches.models import Match, DraftEvent
@@ -16,7 +17,7 @@ def ingest_player_matches(player):
         raise ValueError("Please configure your Player Tag in your Profile page before syncing.")
 
     encoded_tag = player_tag.replace('#', '%23')
-    url = f"https://api.brawlstars.com/v1/players/{encoded_tag}/battlelog"
+    url = f"{settings.BRAWL_API_BASE_URL}/players/{encoded_tag}/battlelog"
     headers = {"Authorization": f"Bearer {api_key}"}
 
     res = requests.get(url, headers=headers, timeout=10)

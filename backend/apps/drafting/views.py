@@ -1,5 +1,7 @@
 import math
 import re
+from django.conf import settings
+from django.db.models import Count, Q, Sum
 from rest_framework import viewsets, views, response, status
 from apps.core.models import Brawler, Map
 from apps.core.serializers import BrawlerSerializer
@@ -84,46 +86,113 @@ class DraftSuggestionView(views.APIView):
             except ValueError:
                 min_trophies = 1000
 
-        from django.db.models import Q
         trophy_filter = Q(draft_type='ranked') | Q(draft_type='normal', my_brawler_trophies__gte=min_trophies) | Q(draft_type='normal', my_brawler_trophies__isnull=True)
 
-        brawlers = Brawler.objects.exclude(id__in=excluded_ids)
+        brawlers = list(Brawler.objects.exclude(id__in=excluded_ids))
         total_map_matches = Match.objects.filter(player=player, map=target_map).filter(trophy_filter).count()
+
+        # --- Bulk prefetching to avoid N+1 queries on remote/serverless DB ---
+        personal_stats_qs = (
+            Match.objects.filter(player=player, map=target_map, my_brawler__isnull=False)
+            .filter(trophy_filter)
+            .values('my_brawler_id')
+            .annotate(
+                games=Count('id'),
+                wins=Count('id', filter=Q(result='victory')),
+            )
+        )
+        personal_by_brawler = {
+            row['my_brawler_id']: (row['games'], row['wins'])
+            for row in personal_stats_qs
+        }
+
+        meta_map_by_range = {}
+        meta_map_any = {}
+        for mm in MetaMapStats.objects.filter(map=target_map).order_by('brawler_id', '-date'):
+            meta_map_by_range.setdefault((mm.brawler_id, mm.trophy_range), mm)
+            meta_map_any.setdefault(mm.brawler_id, mm)
+
+        meta_brawler_latest = {}
+        for mb in MetaBrawlerStats.objects.order_by('brawler_id', '-date'):
+            meta_brawler_latest.setdefault(mb.brawler_id, mb)
+
+        valid_brawler_ids = set(Brawler.objects.filter(id__in=enemies_picked + allies_picked).values_list('id', flat=True))
+        valid_enemies = [eid for eid in enemies_picked if eid in valid_brawler_ids]
+        valid_allies = [aid for aid in allies_picked if aid in valid_brawler_ids]
+
+        # Matchup prefetch (Component B)
+        perc_avg_map = {}
+        meta_matchup_map = {}
+        vs_matches_map = {}  # (my_brawler_id, enemy_id) -> dict[match_id, result]
+
+        if valid_enemies:
+            perc_qs = Perception.objects.filter(player=player, brawler_rival_id__in=valid_enemies).filter(
+                Q(match__draft_type='ranked') |
+                Q(match__draft_type='normal', match__my_brawler_trophies__gte=min_trophies) |
+                Q(match__draft_type='normal', match__my_brawler_trophies__isnull=True)
+            )
+            if target_map.mode:
+                perc_qs = perc_qs.filter(match__mode=target_map.mode)
+            for row in perc_qs.values('my_brawler_id', 'brawler_rival_id').annotate(sum_val=Sum('value'), cnt=Count('id')):
+                if row['cnt']:
+                    perc_avg_map[(row['my_brawler_id'], row['brawler_rival_id'])] = row['sum_val'] / row['cnt']
+
+            for m_match in MetaMatchup.objects.filter(brawler_b_id__in=valid_enemies):
+                meta_matchup_map[(m_match.brawler_a_id, m_match.brawler_b_id)] = m_match.win_rate_a
+
+            base_vs_qs = Match.objects.filter(player=player, my_brawler__isnull=False).filter(trophy_filter)
+            if target_map.mode:
+                base_vs_qs = base_vs_qs.filter(mode=target_map.mode)
+
+            for my_bid, rival_id, m_id, res in base_vs_qs.filter(
+                draft_events__brawler_id__in=valid_enemies,
+                draft_events__team='enemy',
+                draft_events__type='pick',
+            ).values_list('my_brawler_id', 'draft_events__brawler_id', 'id', 'result'):
+                vs_matches_map.setdefault((my_bid, rival_id), {})[m_id] = res
+
+            for my_bid, rival_id, m_id, res in base_vs_qs.filter(
+                perceptions__brawler_rival_id__in=valid_enemies,
+            ).values_list('my_brawler_id', 'perceptions__brawler_rival_id', 'id', 'result'):
+                vs_matches_map.setdefault((my_bid, rival_id), {})[m_id] = res
+
+        # Synergy prefetch (Component C)
+        syn_matches_map = {}  # (my_brawler_id, ally_id) -> dict[match_id, result]
+        if valid_allies:
+            for my_bid, ally_id, m_id, res in (
+                Match.objects.filter(
+                    player=player,
+                    my_brawler__isnull=False,
+                    draft_events__brawler_id__in=valid_allies,
+                    draft_events__team='allied',
+                )
+                .filter(trophy_filter)
+                .values_list('my_brawler_id', 'draft_events__brawler_id', 'id', 'result')
+            ):
+                syn_matches_map.setdefault((my_bid, ally_id), {})[m_id] = res
+
         suggestions = []
 
         for b in brawlers:
             # --- 1. Component A: Adjusted Win Rate (Bayesian Beta Smoothing) ---
-            personal_matches = Match.objects.filter(player=player, map=target_map, my_brawler=b).filter(trophy_filter)
-            games_player = personal_matches.count()
-            wins_player = personal_matches.filter(result='victory').count()
+            games_player, wins_player = personal_by_brawler.get(b.id, (0, 0))
 
             # Global Meta map win rate (fallback to global meta stats, fallback to 0.5)
-            try:
-                # Prioritize 'Diamond I+' trophy range (Ranked/Power League) and take the latest entry by date
-                meta_map = MetaMapStats.objects.filter(brawler=b, map=target_map, trophy_range='Diamond I+').latest('date')
+            meta_map = (
+                meta_map_by_range.get((b.id, 'Diamond I+'))
+                or meta_map_by_range.get((b.id, '1000+'))
+                or meta_map_any.get(b.id)
+            )
+            if meta_map is not None:
                 win_rate_meta = meta_map.win_rate
                 pick_rate_meta = meta_map.pick_rate
-            except MetaMapStats.DoesNotExist:
-                try:
-                    # Fallback to '1000+'
-                    meta_map = MetaMapStats.objects.filter(brawler=b, map=target_map, trophy_range='1000+').latest('date')
-                    win_rate_meta = meta_map.win_rate
-                    pick_rate_meta = meta_map.pick_rate
-                except MetaMapStats.DoesNotExist:
-                    try:
-                        # Fallback to any other trophy range if not found
-                        meta_map = MetaMapStats.objects.filter(brawler=b, map=target_map).latest('date')
-                        win_rate_meta = meta_map.win_rate
-                        pick_rate_meta = meta_map.pick_rate
-                    except MetaMapStats.DoesNotExist:
-                        try:
-                            # Fallback to global brawler stats with reduced weight of 0.6
-                            meta_brawler = MetaBrawlerStats.objects.filter(brawler=b).latest('date')
-                            win_rate_meta = meta_brawler.win_rate * 0.6
-                            pick_rate_meta = meta_brawler.pick_rate
-                        except MetaBrawlerStats.DoesNotExist:
-                            win_rate_meta = 0.5 * 0.6
-                            pick_rate_meta = 0.01
+            elif b.id in meta_brawler_latest:
+                meta_brawler = meta_brawler_latest[b.id]
+                win_rate_meta = meta_brawler.win_rate * 0.6
+                pick_rate_meta = meta_brawler.pick_rate
+            else:
+                win_rate_meta = 0.5 * 0.6
+                pick_rate_meta = 0.01
 
             k_prior = 8.0
             alpha_prior = win_rate_meta * k_prior
@@ -133,45 +202,11 @@ class DraftSuggestionView(views.APIView):
 
             # --- 2. Component B: Matchup Factor ---
             score_b = 1.0
-            for enemy_id in enemies_picked:
-                try:
-                    enemy = Brawler.objects.get(id=enemy_id)
-                except Brawler.DoesNotExist:
-                    continue
+            for enemy_id in valid_enemies:
+                meta_matchup_wr = meta_matchup_map.get((b.id, enemy_id), 0.5)
 
-                # Count total matches played as 'b' against 'enemy' (used as the denominator)
-                from django.db.models import Q
-                match_query = Match.objects.filter(
-                    player=player,
-                    my_brawler=b
-                ).filter(trophy_filter).filter(
-                    Q(draft_events__brawler=enemy, draft_events__team='enemy', draft_events__type='pick') |
-                    Q(perceptions__brawler_rival=enemy)
-                )
-                if target_map.mode:
-                    match_query = match_query.filter(mode=target_map.mode)
-                
-                games_count = match_query.distinct().count()
-
-                # Sum the comfort level ratings (perceptions) for this matchup
-                perceptions = Perception.objects.filter(player=player, my_brawler=b, brawler_rival=enemy).filter(
-                    Q(match__draft_type='ranked') | Q(match__draft_type='normal', match__my_brawler_trophies__gte=min_trophies) | Q(match__draft_type='normal', match__my_brawler_trophies__isnull=True)
-                )
-                if target_map.mode:
-                    perceptions = perceptions.filter(match__mode=target_map.mode)
-
-                # Fetch meta matchup win rate for fallback/prior
-                try:
-                    m_match = MetaMatchup.objects.get(brawler_a=b, brawler_b=enemy)
-                    meta_matchup_wr = m_match.win_rate_a
-                except MetaMatchup.DoesNotExist:
-                    meta_matchup_wr = 0.5
-
-                if perceptions.exists():
-                    from django.db.models import Sum
-                    sum_value = perceptions.aggregate(Sum('value'))['value__sum'] or 0
-                    avg_value = sum_value / perceptions.count()
-                    
+                if (b.id, enemy_id) in perc_avg_map:
+                    avg_value = perc_avg_map[(b.id, enemy_id)]
                     # Linear interpolation for rating (from -2.0 to 1.0)
                     # -2.0 -> 0.65 (hard counter)
                     # -1.0 -> 0.85 (hard)
@@ -181,37 +216,26 @@ class DraftSuggestionView(views.APIView):
                         factor = 0.85 + (avg_value - (-1.0)) * 0.20
                     else:
                         factor = 1.00 + avg_value * 0.15
-                elif games_count > 0:
-                    # No perceptions, but have played matches -> Bayesian smoothed win rate against this enemy
-                    wins_count = match_query.filter(result='victory').count()
-                    k_match_prior = 5.0
-                    alpha_match_prior = meta_matchup_wr * k_match_prior
-                    smoothed_match_wr = (wins_count + alpha_match_prior) / (games_count + k_match_prior)
-                    factor = smoothed_match_wr / 0.5
                 else:
-                    # No perceptions and no games -> Meta matchup fallback
-                    factor = meta_matchup_wr / 0.5
-                
+                    match_results = vs_matches_map.get((b.id, enemy_id))
+                    if match_results:
+                        games_count = len(match_results)
+                        wins_count = sum(1 for r in match_results.values() if r == 'victory')
+                        k_match_prior = 5.0
+                        alpha_match_prior = meta_matchup_wr * k_match_prior
+                        smoothed_match_wr = (wins_count + alpha_match_prior) / (games_count + k_match_prior)
+                        factor = smoothed_match_wr / 0.5
+                    else:
+                        factor = meta_matchup_wr / 0.5
+
                 score_b *= factor
 
             # --- 3. Component C: Synergy Factor ---
             synergy_factors = []
-            for ally_id in allies_picked:
-                try:
-                    ally = Brawler.objects.get(id=ally_id)
-                except Brawler.DoesNotExist:
-                    continue
-
-                # Query matches where you played 'b' and teammate played 'ally'
-                synergy_matches = Match.objects.filter(
-                    player=player, 
-                    my_brawler=b,
-                    draft_events__brawler=ally,
-                    draft_events__team='allied'
-                ).filter(trophy_filter).distinct()
-                
-                games_synergy = synergy_matches.count()
-                wins_synergy = synergy_matches.filter(result='victory').count()
+            for ally_id in valid_allies:
+                syn_results = syn_matches_map.get((b.id, ally_id))
+                games_synergy = len(syn_results) if syn_results else 0
+                wins_synergy = sum(1 for r in syn_results.values() if r == 'victory') if syn_results else 0
 
                 if games_synergy >= 5:
                     alpha_syn = 2.5
@@ -220,7 +244,7 @@ class DraftSuggestionView(views.APIView):
                     factor = syn_rate / 0.5
                 else:
                     factor = 1.0
-                
+
                 synergy_factors.append(factor)
 
             if synergy_factors:
@@ -391,7 +415,7 @@ class LastBattleIngestView(views.APIView):
 
         encoded_tag = player_tag.replace('#', '%23')
         normalized_player_tag = player_tag.replace('#', '').upper()
-        url = f"https://api.brawlstars.com/v1/players/{encoded_tag}/battlelog"
+        url = f"{settings.BRAWL_API_BASE_URL}/players/{encoded_tag}/battlelog"
         headers = {
             "Authorization": f"Bearer {api_key}"
         }
@@ -568,7 +592,7 @@ class LinkDraftBattleView(views.APIView):
 
         encoded_tag = player_tag.replace('#', '%23')
         normalized_player_tag = player_tag.replace('#', '').upper()
-        url = f"https://api.brawlstars.com/v1/players/{encoded_tag}/battlelog"
+        url = f"{settings.BRAWL_API_BASE_URL}/players/{encoded_tag}/battlelog"
         headers = {
             "Authorization": f"Bearer {api_key}"
         }
