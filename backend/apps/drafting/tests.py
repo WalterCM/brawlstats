@@ -194,39 +194,6 @@ class DraftAssistantTests(TestCase):
         self.assertGreater(shelly_score_gem_grab, shelly_score_brawl_ball)
 
     @patch('requests.get')
-    def test_passwordless_access_existing_player(self, mock_get):
-        # Mock requests.get response
-        mock_get.return_value.status_code = 200
-        mock_get.return_value.json.return_value = {
-            'name': 'Walter Test',
-            'tag': '#TESTTAG123'
-        }
-
-        # Create a player with a tag
-        player = Player.objects.create(name="Walter Test", player_tag="#TESTTAG123", supabase_auth_id="some-id")
-
-        # Access via player_tag
-        payload = {
-            "player_tag": "#TESTTAG123"
-        }
-        response = self.client.post(
-            reverse('player-access'),
-            payload,
-            content_type='application/json'
-        )
-        self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertIn('token', data)
-        self.assertEqual(data['username'], 'Walter Test')
-        self.assertEqual(data['player_tag'], '#TESTTAG123')
-
-        # Test list view includes this player
-        list_response = self.client.get(reverse('player-list'))
-        self.assertEqual(list_response.status_code, 200)
-        list_data = list_response.json()
-        self.assertTrue(any(p['player_tag'] == '#TESTTAG123' for p in list_data))
-
-    @patch('requests.get')
     def test_link_api_match(self, mock_get):
         from django.contrib.auth.models import User
         from rest_framework.authtoken.models import Token

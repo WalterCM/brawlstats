@@ -2,6 +2,7 @@ from rest_framework import viewsets, permissions, status, response
 from rest_framework.decorators import action
 from django.conf import settings
 from django.db import transaction
+from django.db.models import Q
 
 from apps.core.permissions import IsSupabaseAuthenticated
 from apps.core.models import Player
@@ -11,6 +12,26 @@ from apps.clubs.serializers import (
     ForumCategorySerializer, ForumThreadSerializer, ForumReplySerializer,
     LinkRequestSerializer, ClubConfigSerializer
 )
+
+def _is_player_linked(player):
+    return bool(player.user_id is not None or (player.supabase_auth_id or '').startswith('django-user-'))
+
+
+def _link_user_to_player(target_user, target_player):
+    """Link target_user to target_player, migrating forum posts from any temp player."""
+    old_auth_id = f"django-user-{target_user.id}"
+    temp_players = Player.objects.filter(
+        Q(user=target_user) | Q(supabase_auth_id=old_auth_id)
+    ).exclude(id=target_player.id)
+    for tp in temp_players:
+        ForumThread.objects.filter(author=tp).update(author=target_player)
+        ForumReply.objects.filter(author=tp).update(author=target_player)
+        tp.delete()
+
+    target_player.user = target_user
+    target_player.supabase_auth_id = old_auth_id
+    target_player.save(update_fields=['user', 'supabase_auth_id'])
+
 
 class IsApprovedClubMember(permissions.BasePermission):
     """
@@ -585,16 +606,7 @@ class ClubViewSet(viewsets.ModelViewSet):
 
         from django.utils import timezone
         with transaction.atomic():
-            old_auth_id = f"django-user-{target_user.id}"
-            temp_players = Player.objects.filter(supabase_auth_id=old_auth_id)
-            for tp in temp_players:
-                if tp.id != target_player.id:
-                    ForumThread.objects.filter(author=tp).update(author=target_player)
-                    ForumReply.objects.filter(author=tp).update(author=target_player)
-                    tp.delete()
-
-            target_player.supabase_auth_id = old_auth_id
-            target_player.save()
+            _link_user_to_player(target_user, target_player)
 
             membership, created = ClubMember.objects.get_or_create(
                 club=club,
@@ -639,7 +651,12 @@ class ClubViewSet(viewsets.ModelViewSet):
         unlinked_users = []
         for u in all_users:
             auth_id = f"django-user-{u.id}"
-            player_linked = Player.objects.filter(supabase_auth_id=auth_id).exclude(player_tag='').exclude(player_tag__isnull=True).exists()
+            player_linked = (
+                Player.objects.filter(Q(user=u) | Q(supabase_auth_id=auth_id))
+                .exclude(player_tag='')
+                .exclude(player_tag__isnull=True)
+                .exists()
+            )
             if not player_linked:
                 # If they have an email, we show the email or username
                 unlinked_users.append({
@@ -647,11 +664,11 @@ class ClubViewSet(viewsets.ModelViewSet):
                     'username': u.email or u.username
                 })
 
-        club_members = ClubMember.objects.filter(club=club, is_active=True)
+        club_members = ClubMember.objects.filter(club=club, is_active=True).select_related('player')
         unlinked_players = []
         for m in club_members:
             p = m.player
-            if not p.supabase_auth_id.startswith('django-user-'):
+            if not _is_player_linked(p):
                 unlinked_players.append({
                     'id': p.id,
                     'name': p.name,
@@ -680,7 +697,7 @@ class ClubViewSet(viewsets.ModelViewSet):
         result = []
         for m in members_qs:
             p = m.player
-            is_linked = bool(p.supabase_auth_id and p.supabase_auth_id.startswith('django-user-'))
+            is_linked = _is_player_linked(p)
             is_linkable = m.role in linkable_roles and not is_linked
             result.append({
                 'player_id': p.id,
@@ -717,7 +734,7 @@ class ClubViewSet(viewsets.ModelViewSet):
             return response.Response({'error': f'Club does not allow linking for {membership.role} role.'}, status=status.HTTP_403_FORBIDDEN)
 
         # Must not already be linked
-        if target_player.supabase_auth_id and target_player.supabase_auth_id.startswith('django-user-'):
+        if _is_player_linked(target_player):
             return response.Response({'error': 'Player is already linked to an account.'}, status=status.HTTP_400_BAD_REQUEST)
 
         user = getattr(request, 'user', None)
@@ -783,16 +800,7 @@ class ClubViewSet(viewsets.ModelViewSet):
         target_player = link_req.player
 
         with transaction.atomic():
-            old_auth_id = f"django-user-{target_user.id}"
-            temp_players = Player.objects.filter(supabase_auth_id=old_auth_id)
-            for tp in temp_players:
-                if tp.id != target_player.id:
-                    ForumThread.objects.filter(author=tp).update(author=target_player)
-                    ForumReply.objects.filter(author=tp).update(author=target_player)
-                    tp.delete()
-
-            target_player.supabase_auth_id = old_auth_id
-            target_player.save()
+            _link_user_to_player(target_user, target_player)
 
             membership, created = ClubMember.objects.get_or_create(
                 club=club,
@@ -1131,8 +1139,11 @@ class ClubViewSet(viewsets.ModelViewSet):
 def check_is_senior_or_above(player, user=None):
     if user and (user.is_staff or user.is_superuser):
         return True
-    
-    if player.supabase_auth_id.startswith('django-user-'):
+
+    if player.user_id is not None and player.user and (player.user.is_staff or player.user.is_superuser):
+        return True
+
+    if (player.supabase_auth_id or '').startswith('django-user-'):
         try:
             from django.contrib.auth.models import User as DjangoUser
             user_id = int(player.supabase_auth_id.split('-')[-1])

@@ -63,6 +63,7 @@ class UserRegisterView(views.APIView):
         
         temp_name = email.split('@')[0] if '@' in email else email
         Player.objects.create(
+            user=user,
             supabase_auth_id=f"django-user-{user.id}",
             name=temp_name
         )
@@ -124,11 +125,12 @@ class PlayerDetailView(views.APIView):
         return response.Response(PlayerSerializer(player).data)
 
 class BrawlerViewSet(viewsets.ReadOnlyModelViewSet):
-    queryset = Brawler.objects.all().order_name = ['name']
+    permission_classes = [AllowAny]
     serializer_class = BrawlerSerializer
     queryset = Brawler.objects.all().order_by('name')
 
 class MapViewSet(viewsets.ReadOnlyModelViewSet):
+    permission_classes = [AllowAny]
     serializer_class = MapSerializer
 
     def get_queryset(self):

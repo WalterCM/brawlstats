@@ -27,7 +27,7 @@ class ClubMemberSerializer(serializers.ModelSerializer):
 
     def get_is_linked(self, obj):
         auth_id = obj.player.supabase_auth_id or ''
-        return auth_id.startswith('django-user-')
+        return bool(obj.player.user_id is not None or auth_id.startswith('django-user-'))
 
     def get_senior_score(self, obj):
         return getattr(obj, '_senior_score', None)
@@ -46,12 +46,18 @@ class ClubMemberSerializer(serializers.ModelSerializer):
         return obj.player.sync_interval_h
 
     def get_linked_email(self, obj):
-        auth_id = obj.player.supabase_auth_id or ''
-        if auth_id.startswith('django-user-'):
+        target_user = obj.player.user
+        if target_user is None:
+            auth_id = obj.player.supabase_auth_id or ''
+            if auth_id.startswith('django-user-'):
+                try:
+                    user_id = int(auth_id.replace('django-user-', ''))
+                    from django.contrib.auth.models import User
+                    target_user = User.objects.get(id=user_id)
+                except (ValueError, User.DoesNotExist):
+                    return None
+        if target_user is not None:
             try:
-                user_id = int(auth_id.replace('django-user-', ''))
-                from django.contrib.auth.models import User
-                target_user = User.objects.get(id=user_id)
                 
                 request = self.context.get('request')
                 if request and request.user and request.user.is_authenticated:
