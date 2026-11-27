@@ -14,12 +14,13 @@ class MatchViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         request_player = self.request.player
         target_player_id = self.request.query_params.get('player_id')
-        
+        base_qs = Match.objects.prefetch_related('draft_events', 'perceptions').order_by('-date')
+
         if target_player_id and str(target_player_id) != str(request_player.id):
             user = self.request.user
             is_site_admin = user and (user.is_staff or user.is_superuser)
             if is_site_admin:
-                return Match.objects.filter(player_id=target_player_id).order_by('-date')
+                return base_qs.filter(player_id=target_player_id)
             try:
                 from apps.clubs.models import ClubMember
                 my_membership = request_player.club_membership
@@ -27,12 +28,12 @@ class MatchViewSet(viewsets.ModelViewSet):
                 if (my_membership.club_id == target_membership.club_id and 
                     my_membership.is_approved and my_membership.is_active and
                     target_membership.is_approved and target_membership.is_active):
-                    return Match.objects.filter(player_id=target_player_id).order_by('-date')
+                    return base_qs.filter(player_id=target_player_id)
             except (AttributeError, ClubMember.DoesNotExist):
                 pass
             return Match.objects.none()
 
-        return Match.objects.filter(player=request_player).order_by('-date')
+        return base_qs.filter(player=request_player)
 
     @action(detail=False, methods=['post'], url_path='submit-series')
     def submit_series(self, request):
