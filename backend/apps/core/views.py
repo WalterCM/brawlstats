@@ -177,7 +177,7 @@ class SiteAdminOverviewView(views.APIView):
         from django.db.models import Count, Max, Q
         from apps.brawlers.models import MetaBrawlerStats, MetaMapStats
         from apps.clubs.models import Club
-        from apps.matches.models import Match
+        from apps.matches.models import Match, SyncLog
 
         last_map_sync = MetaMapStats.objects.aggregate(latest=Max('last_synced'))['latest']
         last_brawler_sync = MetaBrawlerStats.objects.aggregate(latest=Max('last_synced'))['latest']
@@ -190,6 +190,8 @@ class SiteAdminOverviewView(views.APIView):
                 filter=Q(members__is_approved=True, members__is_active=True),
             )
         ).order_by('name')
+
+        recent_logs = SyncLog.objects.select_related('player').order_by('-created_at')[:30]
 
         return response.Response({
             'users_count': User.objects.count(),
@@ -208,6 +210,21 @@ class SiteAdminOverviewView(views.APIView):
                     'members_count': c.approved_members,
                 }
                 for c in clubs_qs
+            ],
+            'sync_logs': [
+                {
+                    'id': log.id,
+                    'player_name': log.player.name,
+                    'player_tag': log.player.player_tag,
+                    'status': log.status,
+                    'api_items_count': log.api_items_count,
+                    'new_matches_count': log.new_matches_count,
+                    'overlap_count': log.overlap_count,
+                    'gap_suspected': log.gap_suspected,
+                    'error_message': log.error_message,
+                    'created_at': log.created_at.isoformat(),
+                }
+                for log in recent_logs
             ],
         })
 

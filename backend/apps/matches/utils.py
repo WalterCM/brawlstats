@@ -4,7 +4,7 @@ import requests
 from django.conf import settings
 from django.db import transaction
 from apps.core.models import Map, Brawler
-from apps.matches.models import Match, DraftEvent
+from apps.matches.models import Match, DraftEvent, SyncLog
 from apps.drafting.views import resolve_battle_teams
 
 def ingest_player_matches(player):
@@ -27,7 +27,20 @@ def ingest_player_matches(player):
     data = res.json()
     items = data.get('items', [])
     if not items:
+        SyncLog.objects.create(
+            player=player,
+            status='ok',
+            api_items_count=0,
+            new_matches_count=0,
+            overlap_count=0,
+            gap_suspected=False,
+        )
         return 0
+
+    had_prior_matches = Match.objects.filter(player=player, api_match_id__isnull=False).exists()
+    api_battle_times = [it.get('battleTime') for it in items if it.get('battleTime')]
+    overlap_count = Match.objects.filter(player=player, api_match_id__in=api_battle_times).count()
+    gap_suspected = bool(had_prior_matches and len(items) >= 25 and overlap_count == 0)
 
     synced_count = 0
     new_ranked_ids = []
@@ -187,9 +200,20 @@ def ingest_player_matches(player):
     else:
         new_interval = player.sync_interval_h * 1.5
 
-    new_interval = max(24, min(720, new_interval))
+    new_interval = max(2, min(720, new_interval))
+    if gap_suspected:
+        new_interval = min(new_interval, 2.0)
     player.last_sync_at = now
     player.sync_interval_h = new_interval
     player.save(update_fields=['last_sync_at', 'sync_interval_h'])
+
+    SyncLog.objects.create(
+        player=player,
+        status='ok',
+        api_items_count=len(items),
+        new_matches_count=synced_count,
+        overlap_count=overlap_count,
+        gap_suspected=gap_suspected,
+    )
 
     return synced_count

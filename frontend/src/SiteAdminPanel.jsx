@@ -218,6 +218,59 @@ export default function SiteAdminPanel({ me }) {
               </form>
             </div>
           </div>
+
+          {/* Sync Logs */}
+          <div className="glass-panel club-panel-section">
+            <h2 style={{ marginTop: 0 }}>📜 Recent Match Sync Logs ({(overview.sync_logs || []).length})</h2>
+            {!overview.sync_logs || overview.sync_logs.length === 0 ? (
+              <p className="text-muted">No sync logs recorded yet.</p>
+            ) : (
+              <div style={{ overflowX: 'auto' }}>
+                <table className="club-leaderboard-table">
+                  <thead>
+                    <tr>
+                      <th>Player</th>
+                      <th>Status</th>
+                      <th>New</th>
+                      <th>Overlap</th>
+                      <th>Gap?</th>
+                      <th>When</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {overview.sync_logs.map((log) => (
+                      <tr key={log.id}>
+                        <td>
+                          <strong>{log.player_name}</strong>{' '}
+                          <span className="small text-muted">{log.player_tag}</span>
+                        </td>
+                        <td>
+                          <span style={{ color: log.status === 'ok' ? '#2ecc71' : '#ff4d4f', fontWeight: 700 }}>
+                            {log.status.toUpperCase()}
+                          </span>
+                        </td>
+                        <td>+{log.new_matches_count} / {log.api_items_count}</td>
+                        <td>{log.overlap_count}</td>
+                        <td>
+                          {log.gap_suspected ? (
+                            <span className="command-badge-warn">⚠️ GAP</span>
+                          ) : (
+                            <span className="small text-muted">OK</span>
+                          )}
+                        </td>
+                        <td className="small text-muted">
+                          {new Date(log.created_at).toLocaleString()}
+                          {log.error_message && (
+                            <div style={{ color: '#ff4d4f', marginTop: '2px' }}>{log.error_message}</div>
+                          )}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

@@ -3,6 +3,7 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 from django.db.models import Q
 from apps.core.models import Player
+from apps.matches.models import SyncLog
 from apps.matches.utils import ingest_player_matches
 
 class Command(BaseCommand):
@@ -31,11 +32,18 @@ class Command(BaseCommand):
             try:
                 count = ingest_player_matches(player)
                 total += count
+                latest_log = SyncLog.objects.filter(player=player).first()
+                gap_flag = " [GAP_WARNING: 0 overlap in 25 matches!]" if (latest_log and latest_log.gap_suspected) else ""
                 self.stdout.write(self.style.SUCCESS(
                     f"Synced {count} match(es) for '{player.name}' ({player.player_tag}) "
-                    f"[next in {player.sync_interval_h:.1f}h]"
+                    f"[next in {player.sync_interval_h:.1f}h]{gap_flag}"
                 ))
             except Exception as e:
+                SyncLog.objects.create(
+                    player=player,
+                    status='error',
+                    error_message=str(e)[:500],
+                )
                 self.stdout.write(self.style.ERROR(
                     f"Failed to sync '{player.name}': {e}"
                 ))

@@ -43,3 +43,21 @@ class DraftEvent(models.Model):
 
     def __str__(self):
         return f"{self.match.id} - Order {self.order}: {self.type.upper()} {self.brawler.name} ({self.team})"
+
+
+class SyncLog(models.Model):
+    player = models.ForeignKey(Player, on_delete=models.CASCADE, related_name='sync_logs')
+    status = models.CharField(max_length=16, default='ok')  # 'ok' or 'error'
+    api_items_count = models.IntegerField(default=0)
+    new_matches_count = models.IntegerField(default=0)
+    overlap_count = models.IntegerField(default=0)
+    gap_suspected = models.BooleanField(default=False)
+    error_message = models.TextField(blank=True, default='')
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        flag = ' [GAP]' if self.gap_suspected else ''
+        return f"{self.player.name} ({self.status}) +{self.new_matches_count}{flag}"
