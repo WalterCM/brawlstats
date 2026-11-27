@@ -188,8 +188,8 @@ class ClubViewSet(viewsets.ModelViewSet):
                 from django.db.models import Count, Q
                 from apps.matches.models import Match
 
-                active_qs = club.members.filter(is_approved=True, is_active=True).select_related('player__user')
-                active_members = list(active_qs)
+                all_members = list(club.members.select_related('player__user'))
+                active_members = [m for m in all_members if m.is_approved and m.is_active]
                 club_config, _ = ClubConfig.objects.get_or_create(club=club)
 
                 player_ids = [m.player_id for m in active_members]
@@ -238,6 +238,7 @@ class ClubViewSet(viewsets.ModelViewSet):
                         m._is_senior_candidate = True
                         candidate_count += 1
 
+                club._prefetched_objects_cache = {'members': all_members}
                 serializer = self.get_serializer(club)
                 return response.Response({
                     'in_club': True,

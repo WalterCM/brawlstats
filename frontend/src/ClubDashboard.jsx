@@ -897,7 +897,7 @@ export default function ClubDashboard({
                       {member.player_name}
                     </div>
                     <div className="small text-muted">
-                      🏆 <strong>{member.senior_score ?? 0}</strong>
+                      Score: <strong>{member.senior_score ?? 0}</strong>
                       {member.days_in_club !== null && member.days_in_club !== undefined && (
                         <> · 📅 {member.days_in_club}d</>
                       )}
