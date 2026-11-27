@@ -82,6 +82,7 @@ export default function ClubDashboard({
   const [activeClubTab, setActiveClubTab] = useState('stats');
   const [rosterSearch, setRosterSearch] = useState('');
   const [rosterRoleFilter, setRosterRoleFilter] = useState('all');
+  const [showSeniorityRanking, setShowSeniorityRanking] = useState(false);
 
   const topPerformanceBrawlers = useMemo(() => {
     if (!clubStats || !clubStats.brawlers) return [];
@@ -795,123 +796,54 @@ export default function ClubDashboard({
 
       {/* Club Header Panel */}
       <div className="glass-panel club-header-banner" style={{ marginBottom: '20px' }}>
-        <div style={{ flex: 1 }}>
+        <div style={{ flex: 1, minWidth: '240px' }}>
           <span className="club-badge-icon">🛡️</span>
           <div style={{ display: 'inline-block', verticalAlign: 'middle', marginLeft: '15px' }}>
             <h1 className="club-title">{club.name}</h1>
             <p className="club-meta">Tag: <strong>{club.tag}</strong> | Members: <strong>{approvedMembers.length}</strong> | Your Role: <span className="role-tag">{clubStatus.role.toUpperCase().replace('_', ' ')}</span></p>
           </div>
+          {club.description && <div className="club-header-desc" style={{ marginTop: '10px' }}>"{club.description}"</div>}
         </div>
-        {club.description && <div className="club-header-desc">"{club.description}"</div>}
-      </div>
 
-      {/* Team Command Bar for Leaders */}
-      {(view === 'stats' || view === 'roster') && (isPresident || isVP || me?.is_admin) && (
-        <div className="glass-panel club-command-bar">
-          <div className="club-command-actions">
-            {isPresident && (
-              <>
-                <button
-                  onClick={handleSyncRoster}
-                  disabled={syncingRoster}
-                  className="btn btn-primary btn-sm"
-                >
-                  🔄 {syncingRoster ? 'Sincronizando Roster...' : 'Sync Roster'}
-                </button>
-                <button
-                  onClick={handleSyncClubMatches}
-                  disabled={syncingClubMatches}
-                  className="btn btn-primary btn-sm"
-                >
-                  ⚡ {syncingClubMatches ? 'Syncing Matches...' : 'Sync All Matches'}
-                </button>
-              </>
-            )}
-            <button
-              type="button"
-              className="btn btn-sm"
-              onClick={() => setActiveClubTab('roster')}
-            >
-              👥 Manage Roster ({approvedMembers.length})
-            </button>
-          </div>
-          <div className="club-command-badges">
-            {pendingJoinMembers.length > 0 && (
-              <span className="command-badge-warn">
-                ⏳ {pendingJoinMembers.length} join pending
-              </span>
-            )}
-            {pendingLinkRequests.length > 0 && (
-              <span className="command-badge-info">
-                🔗 {pendingLinkRequests.length} link pending
-              </span>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* Dedicated Seniority Ranking & Recommendations Card */}
-      {(view === 'stats' || view === 'roster') && (
-        <div className="glass-panel senior-recommendations-card">
-          <div className="senior-recommendations-header">
-            <div>
-              <h3 style={{ margin: 0 }}>🎖️ Ranking de Seniority y Candidatos</h3>
-              <p className="small text-muted" style={{ margin: '4px 0 0' }}>
-                Lista de miembros regulares ordenada por puntaje de seniority (independiente de cupos)
-              </p>
+        {(view === 'stats' || view === 'roster') && (isPresident || isVP || me?.is_admin) && (
+          <div className="club-header-actions">
+            <div className="club-command-actions">
+              {isPresident && (
+                <>
+                  <button
+                    onClick={handleSyncRoster}
+                    disabled={syncingRoster}
+                    className="btn btn-primary btn-sm"
+                  >
+                    🔄 {syncingRoster ? 'Sincronizando...' : 'Sync Roster'}
+                  </button>
+                  <button
+                    onClick={handleSyncClubMatches}
+                    disabled={syncingClubMatches}
+                    className="btn btn-primary btn-sm"
+                  >
+                    ⚡ {syncingClubMatches ? 'Syncing...' : 'Sync All Matches'}
+                  </button>
+                </>
+              )}
             </div>
-            {clubStats?.senior_config && (
-              <span className="senior-slots-pill">
-                {clubStats.senior_config.current_seniors}/{clubStats.senior_config.max_seniors} seniors ·{' '}
-                <strong>{clubStats.senior_config.available_slots}</strong> cupos disponibles
-              </span>
-            )}
-          </div>
-
-          {seniorRanking.length === 0 ? (
-            <p className="small text-muted" style={{ margin: '10px 0 0' }}>
-              No hay miembros regulares evaluables en este momento.
-            </p>
-          ) : (
-            <div className="senior-candidates-grid">
-              {seniorRanking.map((member, idx) => (
-                <div
-                  key={member.id}
-                  className="senior-candidate-row"
-                  onClick={() => navigate(`/stats/member/${String(member.player_tag || member.player).replace('#', '')}`)}
-                >
-                  <span style={{ fontWeight: 800, color: idx < 3 ? '#ffb700' : 'var(--color-text-muted)', minWidth: '24px' }}>
-                    #{idx + 1}
+            {(pendingJoinMembers.length > 0 || pendingLinkRequests.length > 0) && (
+              <div className="club-command-badges">
+                {pendingJoinMembers.length > 0 && (
+                  <span className="command-badge-warn" onClick={() => setActiveClubTab('roster')} style={{ cursor: 'pointer' }}>
+                    ⏳ {pendingJoinMembers.length} join pending
                   </span>
-                  {member.avatar_id ? (
-                    <img
-                      src={`https://cdn.brawlify.com/profile-icons/regular/${member.avatar_id}.png`}
-                      alt=""
-                      className="roster-avatar"
-                    />
-                  ) : (
-                    <div className="roster-avatar-fallback">👤</div>
-                  )}
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 700, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {member.player_name}
-                    </div>
-                    <div className="small text-muted">
-                      Score: <strong>{member.senior_score ?? 0}</strong>
-                      {member.days_in_club !== null && member.days_in_club !== undefined && (
-                        <> · 📅 {member.days_in_club}d</>
-                      )}
-                    </div>
-                  </div>
-                  {member.is_senior_candidate && (
-                    <span className="senior-candidate-badge">CANDIDATO</span>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+                )}
+                {pendingLinkRequests.length > 0 && (
+                  <span className="command-badge-info" onClick={() => setActiveClubTab('roster')} style={{ cursor: 'pointer' }}>
+                    🔗 {pendingLinkRequests.length} link pending
+                  </span>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+      </div>
 
       {(view === 'stats' || view === 'roster') && (
         <div>
@@ -921,13 +853,13 @@ export default function ClubDashboard({
               className={`tab-btn ${activeClubTab === 'stats' ? 'active' : ''}`}
               onClick={() => setActiveClubTab('stats')}
             >
-              📊 Stats
+              📊 Club Stats
             </button>
             <button
               className={`tab-btn ${activeClubTab === 'roster' ? 'active' : ''}`}
               onClick={() => setActiveClubTab('roster')}
             >
-              👥 Roster
+              👥 Roster & Admin ({approvedMembers.length})
             </button>
           </div>
 
@@ -937,16 +869,6 @@ export default function ClubDashboard({
               <div className="glass-panel club-panel-section">
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
                   <h2 style={{ margin: 0 }}>📊 Club Stats</h2>
-                  {isPresident && (
-                    <button
-                      onClick={handleSyncClubMatches}
-                      disabled={syncingClubMatches}
-                      className="btn btn-primary btn-sm"
-                      style={{ display: 'flex', alignItems: 'center', gap: '5px' }}
-                    >
-                      🔄 {syncingClubMatches ? 'Syncing...' : 'Sync All Matches'}
-                    </button>
-                  )}
                 </div>
                 {loadingStats ? (
                   <div className="club-loading-container" style={{ minHeight: '200px' }}>
@@ -1211,9 +1133,79 @@ export default function ClubDashboard({
             </div>
           )}
 
-          {/* Roster Tab */}
+          {/* Roster & Admin Tab */}
           {activeClubTab === 'roster' && (
-        <div className="club-members-grid">
+        <div>
+          {/* Collapsible Seniority Ranking & Candidates */}
+          <div className="glass-panel senior-recommendations-card">
+            <div
+              className="senior-recommendations-header"
+              style={{ cursor: 'pointer' }}
+              onClick={() => setShowSeniorityRanking(!showSeniorityRanking)}
+            >
+              <div>
+                <h3 style={{ margin: 0 }}>
+                  🎖️ Ranking de Seniority y Candidatos {showSeniorityRanking ? '▴' : '▾'}
+                </h3>
+                <p className="small text-muted" style={{ margin: '4px 0 0' }}>
+                  Miembros regulares ordenados por puntaje de seniority (clic para {showSeniorityRanking ? 'ocultar' : 'desplegar'})
+                </p>
+              </div>
+              {clubStats?.senior_config && (
+                <span className="senior-slots-pill">
+                  {clubStats.senior_config.current_seniors}/{clubStats.senior_config.max_seniors} seniors ·{' '}
+                  <strong>{clubStats.senior_config.available_slots}</strong> cupos disponibles
+                </span>
+              )}
+            </div>
+
+            {showSeniorityRanking && (
+              seniorRanking.length === 0 ? (
+                <p className="small text-muted" style={{ margin: '12px 0 0' }}>
+                  No hay miembros regulares evaluables en este momento.
+                </p>
+              ) : (
+                <div className="senior-candidates-grid">
+                  {seniorRanking.map((member, idx) => (
+                    <div
+                      key={member.id}
+                      className="senior-candidate-row"
+                      onClick={() => navigate(`/stats/member/${String(member.player_tag || member.player).replace('#', '')}`)}
+                    >
+                      <span style={{ fontWeight: 800, color: idx < 3 ? '#ffb700' : 'var(--color-text-muted)', minWidth: '24px' }}>
+                        #{idx + 1}
+                      </span>
+                      {member.avatar_id ? (
+                        <img
+                          src={`https://cdn.brawlify.com/profile-icons/regular/${member.avatar_id}.png`}
+                          alt=""
+                          className="roster-avatar"
+                        />
+                      ) : (
+                        <div className="roster-avatar-fallback">👤</div>
+                      )}
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontWeight: 700, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                          {member.player_name}
+                        </div>
+                        <div className="small text-muted" style={{ whiteSpace: 'nowrap' }}>
+                          Score <strong>{Number(member.senior_score ?? 0).toFixed(2)}</strong>
+                          {member.days_in_club !== null && member.days_in_club !== undefined && (
+                            <> · {member.days_in_club}d</>
+                          )}
+                        </div>
+                      </div>
+                      {member.is_senior_candidate && (
+                        <span className="senior-candidate-badge">CANDIDATO</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )
+            )}
+          </div>
+
+          <div className="club-members-grid">
           {/* Approved Members List */}
           <div className="glass-panel club-panel-section">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '10px', flexWrap: 'wrap' }}>
@@ -1444,6 +1436,7 @@ export default function ClubDashboard({
               </div>
             </div>
           )}
+        </div>
         </div>
           )}
         </div>
