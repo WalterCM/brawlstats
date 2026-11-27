@@ -2,7 +2,7 @@ from rest_framework import viewsets, permissions, status, response
 from rest_framework.decorators import action
 from django.conf import settings
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, Prefetch, Q
 
 from apps.core.permissions import IsSupabaseAuthenticated
 from apps.core.models import Player
@@ -47,7 +47,7 @@ class IsApprovedClubMember(permissions.BasePermission):
             return False
 
 class ClubViewSet(viewsets.ModelViewSet):
-    queryset = Club.objects.all()
+    queryset = Club.objects.prefetch_related('members__player__user')
     serializer_class = ClubSerializer
     permission_classes = [IsSupabaseAuthenticated]
 
@@ -181,7 +181,7 @@ class ClubViewSet(viewsets.ModelViewSet):
                 from django.db.models import Count, Q
                 from apps.matches.models import Match
 
-                active_qs = club.members.filter(is_approved=True, is_active=True)
+                active_qs = club.members.filter(is_approved=True, is_active=True).select_related('player__user')
                 active_members = list(active_qs)
                 club_config, _ = ClubConfig.objects.get_or_create(club=club)
 
@@ -648,15 +648,18 @@ class ClubViewSet(viewsets.ModelViewSet):
         test_usernames = ['brawler', 'tester123', 'testuser', 'testuser123']
         all_users = User.objects.exclude(username__in=test_usernames).order_by('username')
         
+        linked_players_rows = (
+            Player.objects.exclude(player_tag='')
+            .exclude(player_tag__isnull=True)
+            .values_list('user_id', 'supabase_auth_id')
+        )
+        linked_user_ids = {uid for uid, _ in linked_players_rows if uid is not None}
+        linked_auth_ids = {aid for _, aid in linked_players_rows if aid}
+
         unlinked_users = []
         for u in all_users:
             auth_id = f"django-user-{u.id}"
-            player_linked = (
-                Player.objects.filter(Q(user=u) | Q(supabase_auth_id=auth_id))
-                .exclude(player_tag='')
-                .exclude(player_tag__isnull=True)
-                .exists()
-            )
+            player_linked = (u.id in linked_user_ids) or (auth_id in linked_auth_ids)
             if not player_linked:
                 # If they have an email, we show the email or username
                 unlinked_users.append({
@@ -1033,7 +1036,7 @@ class ClubViewSet(viewsets.ModelViewSet):
         sort_by = request.query_params.get('sort_by', 'win_rate')
 
         leaderboard = []
-        for m_member in club.members.filter(is_approved=True, is_active=True):
+        for m_member in club.members.filter(is_approved=True, is_active=True).select_related('player'):
             p = m_member.player
             s = stats_by_player.get(p.id) or {}
             played = s.get('played', 0) or 0
@@ -1166,7 +1169,7 @@ class ForumCategoryViewSet(viewsets.ModelViewSet):
         player = self.request.player
         try:
             club = player.club_membership.club
-            qs = ForumCategory.objects.filter(club=club)
+            qs = ForumCategory.objects.filter(club=club).annotate(_threads_count=Count('threads'))
             if not check_is_senior_or_above(player, self.request.user):
                 qs = qs.filter(restricted_to_seniors=False)
             return qs
@@ -1193,7 +1196,12 @@ class ForumThreadViewSet(viewsets.ModelViewSet):
         
         try:
             club = player.club_membership.club
-            qs = ForumThread.objects.filter(category__club=club)
+            qs = (
+                ForumThread.objects.filter(category__club=club)
+                .select_related('author')
+                .prefetch_related('likes')
+                .annotate(_replies_count=Count('replies', distinct=True))
+            )
             if not check_is_senior_or_above(player, self.request.user):
                 qs = qs.filter(category__restricted_to_seniors=False)
             if category_id:
@@ -1256,7 +1264,11 @@ class ForumReplyViewSet(viewsets.ModelViewSet):
         
         try:
             club = player.club_membership.club
-            qs = ForumReply.objects.filter(thread__category__club=club)
+            qs = (
+                ForumReply.objects.filter(thread__category__club=club)
+                .select_related('author')
+                .prefetch_related('likes')
+            )
             if not check_is_senior_or_above(player, self.request.user):
                 qs = qs.filter(thread__category__restricted_to_seniors=False)
             if thread_id:

@@ -69,16 +69,23 @@ class ClubMemberSerializer(serializers.ModelSerializer):
                     if request.user.is_staff or request.user.is_superuser:
                         return target_user.email
                     
-                    # 3. Club President and Vice President can see emails
+                    # 3. Club President and Vice President can see emails (cached per serializer instance)
                     try:
                         req_player = getattr(request, 'player', None)
                         if req_player:
-                            req_membership = ClubMember.objects.filter(
-                                club=obj.club, 
-                                player=req_player, 
-                                is_active=True
-                            ).first()
-                            if req_membership and req_membership.role in ['president', 'vice_president']:
+                            cache = getattr(self, '_leader_cache', None)
+                            if cache is None:
+                                cache = {}
+                                self._leader_cache = cache
+                            cache_key = (obj.club_id, req_player.id)
+                            if cache_key not in cache:
+                                cache[cache_key] = ClubMember.objects.filter(
+                                    club_id=obj.club_id,
+                                    player=req_player,
+                                    is_active=True,
+                                    role__in=['president', 'vice_president'],
+                                ).exists()
+                            if cache[cache_key]:
                                 return target_user.email
                     except Exception:
                         pass
@@ -99,6 +106,8 @@ class ClubSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'created_at']
 
     def get_members_count(self, obj):
+        if hasattr(obj, '_prefetched_objects_cache') and 'members' in obj._prefetched_objects_cache:
+            return sum(1 for m in obj.members.all() if m.is_approved and m.is_active)
         return obj.members.filter(is_approved=True, is_active=True).count()
 
 class ForumCategorySerializer(serializers.ModelSerializer):
@@ -109,7 +118,8 @@ class ForumCategorySerializer(serializers.ModelSerializer):
         fields = ['id', 'name', 'description', 'threads_count', 'restricted_to_seniors']
 
     def get_threads_count(self, obj):
-        return obj.threads.count()
+        annotated = getattr(obj, '_threads_count', None)
+        return annotated if annotated is not None else obj.threads.count()
 
 class ForumThreadSerializer(serializers.ModelSerializer):
     author_name = serializers.CharField(source='author.name', read_only=True)
@@ -130,15 +140,17 @@ class ForumThreadSerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'author', 'created_at', 'updated_at', 'is_pinned']
 
     def get_replies_count(self, obj):
-        return obj.replies.count()
+        annotated = getattr(obj, '_replies_count', None)
+        return annotated if annotated is not None else obj.replies.count()
 
     def get_likes_count(self, obj):
-        return obj.likes.count()
+        return len(obj.likes.all())
 
     def get_has_liked(self, obj):
         request = self.context.get('request')
         if request and hasattr(request, 'player') and request.player:
-            return obj.likes.filter(id=request.player.id).exists()
+            pid = request.player.id
+            return any(p.id == pid for p in obj.likes.all())
         return False
 
 class ForumReplySerializer(serializers.ModelSerializer):
@@ -157,12 +169,13 @@ class ForumReplySerializer(serializers.ModelSerializer):
         read_only_fields = ['id', 'author', 'created_at']
 
     def get_likes_count(self, obj):
-        return obj.likes.count()
+        return len(obj.likes.all())
 
     def get_has_liked(self, obj):
         request = self.context.get('request')
         if request and hasattr(request, 'player') and request.player:
-            return obj.likes.filter(id=request.player.id).exists()
+            pid = request.player.id
+            return any(p.id == pid for p in obj.likes.all())
         return False
 
 class LinkRequestSerializer(serializers.ModelSerializer):
