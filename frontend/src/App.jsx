@@ -7,6 +7,7 @@ import BrawlerProfile from './BrawlerProfile';
 import MapProfile from './MapProfile';
 import ModeProfile from './ModeProfile';
 import ClubDashboard from './ClubDashboard';
+import SiteAdminPanel from './SiteAdminPanel';
 import BattleLog from './components/BattleLog';
 import { deduplicateMaps, getMapName, getBrawlerName, getBrawlerAvatar, getModeIcon, getRankById, getRankIconUrl } from './utils/helpers';
 import MatchTeamsBanner from './components/MatchTeamsBanner';
@@ -1107,6 +1108,17 @@ function App() {
                 >
                   ⚙️ Settings
                 </button>
+                {me?.is_admin && (
+                  <button
+                    className="dropdown-item"
+                    onClick={() => {
+                      navigate('/site-admin');
+                      setShowProfileDropdown(false);
+                    }}
+                  >
+                    🛠️ Site Admin
+                  </button>
+                )}
                 <div className="dropdown-divider"></div>
                 <div className="dropdown-title">Session</div>
                 <div style={{ padding: '8px 15px', fontSize: '12px', color: 'var(--color-text-muted)' }}>
@@ -1936,6 +1948,7 @@ function App() {
             view="link"
           />
         } />
+        <Route path="/site-admin" element={<SiteAdminPanel me={me} />} />
         <Route path="/stats" element={<Navigate to="/" replace />} />
         <Route path="/stats/brawler/:brawlerId" element={
         <BrawlerProfile

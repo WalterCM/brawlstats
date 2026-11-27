@@ -156,3 +156,79 @@ class MapViewSet(viewsets.ReadOnlyModelViewSet):
                 queryset = queryset.filter(mode__iexact=mode)
             
         return queryset
+
+
+def _is_site_admin(request):
+    user = getattr(request, 'user', None)
+    return bool(user and user.is_authenticated and (user.is_staff or user.is_superuser))
+
+
+class SiteAdminOverviewView(views.APIView):
+    permission_classes = [IsSupabaseAuthenticated]
+
+    def get(self, request):
+        if not _is_site_admin(request):
+            return response.Response(
+                {'error': 'Site administrator privileges required.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        from django.contrib.auth.models import User
+        from django.db.models import Count, Max, Q
+        from apps.brawlers.models import MetaBrawlerStats, MetaMapStats
+        from apps.clubs.models import Club
+        from apps.matches.models import Match
+
+        last_map_sync = MetaMapStats.objects.aggregate(latest=Max('last_synced'))['latest']
+        last_brawler_sync = MetaBrawlerStats.objects.aggregate(latest=Max('last_synced'))['latest']
+        candidates = [dt for dt in (last_map_sync, last_brawler_sync) if dt is not None]
+        last_meta_sync = max(candidates).isoformat() if candidates else None
+
+        clubs_qs = Club.objects.annotate(
+            approved_members=Count(
+                'members',
+                filter=Q(members__is_approved=True, members__is_active=True),
+            )
+        ).order_by('name')
+
+        return response.Response({
+            'users_count': User.objects.count(),
+            'players_count': Player.objects.count(),
+            'matches_count': Match.objects.count(),
+            'clubs_count': clubs_qs.count(),
+            'meta_brawler_stats_count': MetaBrawlerStats.objects.count(),
+            'meta_map_stats_count': MetaMapStats.objects.count(),
+            'last_meta_sync': last_meta_sync,
+            'clubs': [
+                {
+                    'id': c.id,
+                    'name': c.name,
+                    'tag': c.tag,
+                    'description': c.description,
+                    'members_count': c.approved_members,
+                }
+                for c in clubs_qs
+            ],
+        })
+
+
+class SiteAdminMetaSyncMockView(views.APIView):
+    permission_classes = [IsSupabaseAuthenticated]
+
+    def post(self, request):
+        if not _is_site_admin(request):
+            return response.Response(
+                {'error': 'Site administrator privileges required.'},
+                status=status.HTTP_403_FORBIDDEN,
+            )
+
+        from django.utils import timezone
+        from apps.brawlers.models import MetaBrawlerStats, MetaMapStats
+
+        return response.Response({
+            'status': 'mock',
+            'message': 'Simulación completada. En el Paso 2 se conectará con el actualizador real de metagame.',
+            'synced_at': timezone.now().isoformat(),
+            'meta_brawler_stats_count': MetaBrawlerStats.objects.count(),
+            'meta_map_stats_count': MetaMapStats.objects.count(),
+        })

@@ -1240,3 +1240,185 @@
   border: 2px solid rgba(255, 255, 255, 0.1);
 }
 
+
+/* Team Command Bar & Senior Recommendations */
+.club-command-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 12px 18px;
+  margin-bottom: 18px;
+}
+
+.club-command-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.club-command-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.command-badge-warn {
+  background: rgba(255, 183, 0, 0.15);
+  color: #ffb700;
+  border: 1px solid rgba(255, 183, 0, 0.35);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.command-badge-info {
+  background: rgba(0, 229, 255, 0.12);
+  color: var(--color-ally);
+  border: 1px solid rgba(0, 229, 255, 0.35);
+  padding: 4px 10px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.senior-recommendations-card {
+  padding: 18px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(255, 183, 0, 0.25);
+}
+
+.senior-recommendations-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.senior-slots-pill {
+  background: rgba(255, 183, 0, 0.12);
+  color: #ffb700;
+  border: 1px solid rgba(255, 183, 0, 0.3);
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 0.82rem;
+}
+
+.senior-candidates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.senior-candidate-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-glass);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color 0.2s, transform 0.15s;
+}
+
+.senior-candidate-row:hover {
+  border-color: rgba(255, 183, 0, 0.5);
+  transform: translateY(-1px);
+}
+
+.senior-candidate-badge {
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: rgba(255, 183, 0, 0.18);
+  color: #ffb700;
+  padding: 3px 7px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 183, 0, 0.35);
+}
+
+/* Roster Search & Role Filter */
+.roster-filter-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.roster-search-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(0, 0, 0, 0.25);
+  border: 1px solid var(--border-glass);
+  border-radius: 8px;
+  padding: 10px 12px;
+  color: #fff;
+  font-size: 0.9rem;
+  outline: none;
+}
+
+.roster-search-input:focus {
+  border-color: var(--color-ally);
+}
+
+.roster-role-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.roster-pill-btn {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--border-glass);
+  color: var(--color-text-muted);
+  padding: 5px 12px;
+  border-radius: 16px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.roster-pill-btn.active {
+  background: rgba(0, 229, 255, 0.15);
+  border-color: var(--color-ally);
+  color: var(--color-ally);
+}
+
+/* Site Admin Panel */
+.site-admin-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 14px;
+}
+
+.site-admin-kpi-card {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.site-admin-kpi-card .kpi-label {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.site-admin-kpi-card .kpi-value {
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: #fff;
+}
+
+.site-admin-section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}

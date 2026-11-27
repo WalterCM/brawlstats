@@ -655,5 +655,30 @@ export const api = {
       throw new Error(errData.error || 'Failed to update club config');
     }
     return res.json();
+  },
+
+  // SITE ADMIN: Overview KPIs & Clubs
+  async fetchSiteAdminOverview() {
+    const res = await fetch(`${API_BASE_URL}/site-admin/overview/`, {
+      headers: getAuthHeaders()
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || 'Failed to fetch site admin overview');
+    }
+    return res.json();
+  },
+
+  // SITE ADMIN: Mock Metagame Sync
+  async triggerMockMetaSync() {
+    const res = await fetch(`${API_BASE_URL}/site-admin/sync-meta/`, {
+      method: 'POST',
+      headers: getAuthHeaders()
+    });
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.error || 'Failed to trigger metagame sync');
+    }
+    return res.json();
   }
 };

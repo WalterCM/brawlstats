@@ -51,3 +51,24 @@ class AuthAndPlayerLinkTests(TestCase):
     def test_public_catalogs_remain_accessible_without_auth(self):
         self.assertEqual(self.client.get('/api/brawlers/').status_code, 200)
         self.assertEqual(self.client.get('/api/maps/').status_code, 200)
+
+    def test_site_admin_endpoints_require_staff(self):
+        normal_user = User.objects.create_user(username='normal_user', password='pw')
+        normal_token = Token.objects.create(user=normal_user)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {normal_token.key}')
+
+        self.assertEqual(self.client.get('/api/site-admin/overview/').status_code, 403)
+        self.assertEqual(self.client.post('/api/site-admin/sync-meta/').status_code, 403)
+
+        admin_user = User.objects.create_user(username='admin_user', password='pw', is_staff=True)
+        admin_token = Token.objects.create(user=admin_user)
+        self.client.credentials(HTTP_AUTHORIZATION=f'Token {admin_token.key}')
+
+        overview_res = self.client.get('/api/site-admin/overview/')
+        self.assertEqual(overview_res.status_code, 200)
+        self.assertIn('users_count', overview_res.json())
+        self.assertIn('clubs', overview_res.json())
+
+        sync_res = self.client.post('/api/site-admin/sync-meta/')
+        self.assertEqual(sync_res.status_code, 200)
+        self.assertEqual(sync_res.json()['status'], 'mock')

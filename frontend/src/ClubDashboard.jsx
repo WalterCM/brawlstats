@@ -80,6 +80,8 @@ export default function ClubDashboard({
 
   // Internal tab for club pages (stats/roster)
   const [activeClubTab, setActiveClubTab] = useState('stats');
+  const [rosterSearch, setRosterSearch] = useState('');
+  const [rosterRoleFilter, setRosterRoleFilter] = useState('all');
 
   const topPerformanceBrawlers = useMemo(() => {
     if (!clubStats || !clubStats.brawlers) return [];
@@ -763,6 +765,25 @@ export default function ClubDashboard({
   const club = clubStatus.club;
   const approvedMembers = club.members.filter(m => m.is_approved && m.is_active);
   const inactiveMembers = club.members.filter(m => m.is_approved && !m.is_active);
+  const pendingJoinMembers = club.members.filter(m => !m.is_approved);
+  const seniorCandidates = [...approvedMembers]
+    .filter(m => m.is_senior_candidate)
+    .sort((a, b) => (b.senior_score || 0) - (a.senior_score || 0));
+
+  const filteredApprovedMembers = approvedMembers.filter((m) => {
+    const query = rosterSearch.trim().toLowerCase();
+    const matchesSearch =
+      !query ||
+      (m.player_name || '').toLowerCase().includes(query) ||
+      (m.player_tag || '').toLowerCase().includes(query);
+
+    if (!matchesSearch) return false;
+    if (rosterRoleFilter === 'leaders') return m.role === 'president' || m.role === 'vice_president';
+    if (rosterRoleFilter === 'senior') return m.role === 'senior';
+    if (rosterRoleFilter === 'member') return m.role === 'member';
+    if (rosterRoleFilter === 'unlinked') return !m.is_linked;
+    return true;
+  });
 
   return (
     <div className="club-page-wrapper">
@@ -781,6 +802,107 @@ export default function ClubDashboard({
         </div>
         {club.description && <div className="club-header-desc">"{club.description}"</div>}
       </div>
+
+      {/* Team Command Bar for Leaders */}
+      {(view === 'stats' || view === 'roster') && (isPresident || isVP || me?.is_admin) && (
+        <div className="glass-panel club-command-bar">
+          <div className="club-command-actions">
+            {isPresident && (
+              <>
+                <button
+                  onClick={handleSyncRoster}
+                  disabled={syncingRoster}
+                  className="btn btn-primary btn-sm"
+                >
+                  🔄 {syncingRoster ? 'Sincronizando Roster...' : 'Sync Roster'}
+                </button>
+                <button
+                  onClick={handleSyncClubMatches}
+                  disabled={syncingClubMatches}
+                  className="btn btn-primary btn-sm"
+                >
+                  ⚡ {syncingClubMatches ? 'Syncing Matches...' : 'Sync All Matches'}
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              className="btn btn-sm"
+              onClick={() => setActiveClubTab('roster')}
+            >
+              👥 Manage Roster ({approvedMembers.length})
+            </button>
+          </div>
+          <div className="club-command-badges">
+            {pendingJoinMembers.length > 0 && (
+              <span className="command-badge-warn">
+                ⏳ {pendingJoinMembers.length} join pending
+              </span>
+            )}
+            {pendingLinkRequests.length > 0 && (
+              <span className="command-badge-info">
+                🔗 {pendingLinkRequests.length} link pending
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Dedicated Senior Recommendations Card */}
+      {(view === 'stats' || view === 'roster') && (
+        <div className="glass-panel senior-recommendations-card">
+          <div className="senior-recommendations-header">
+            <div>
+              <h3 style={{ margin: 0 }}>🎖️ Recomendados para Senior</h3>
+              <p className="small text-muted" style={{ margin: '4px 0 0' }}>
+                Basado en días en el club y actividad competitiva (solo recomendación)
+              </p>
+            </div>
+            {clubStats?.senior_config && (
+              <span className="senior-slots-pill">
+                {clubStats.senior_config.current_seniors}/{clubStats.senior_config.max_seniors} seniors ·{' '}
+                <strong>{clubStats.senior_config.available_slots}</strong> cupos disponibles
+              </span>
+            )}
+          </div>
+
+          {seniorCandidates.length === 0 ? (
+            <p className="small text-muted" style={{ margin: '10px 0 0' }}>
+              No hay candidatos recomendados actualmente (sin cupos disponibles o faltan métricas).
+            </p>
+          ) : (
+            <div className="senior-candidates-grid">
+              {seniorCandidates.map((member) => (
+                <div
+                  key={member.id}
+                  className="senior-candidate-row"
+                  onClick={() => navigate(`/stats/member/${String(member.player_tag || member.player).replace('#', '')}`)}
+                >
+                  {member.avatar_id ? (
+                    <img
+                      src={`https://cdn.brawlify.com/profile-icons/regular/${member.avatar_id}.png`}
+                      alt=""
+                      className="roster-avatar"
+                    />
+                  ) : (
+                    <div className="roster-avatar-fallback">👤</div>
+                  )}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontWeight: 700, color: '#fff' }}>{member.player_name}</div>
+                    <div className="small text-muted">
+                      🏆 Score: <strong>{member.senior_score}</strong>
+                      {member.days_in_club !== null && member.days_in_club !== undefined && (
+                        <> · 📅 {member.days_in_club}d</>
+                      )}
+                    </div>
+                  </div>
+                  <span className="senior-candidate-badge">CANDIDATO</span>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
 
       {(view === 'stats' || view === 'roster') && (
         <div>
@@ -1085,21 +1207,38 @@ export default function ClubDashboard({
         <div className="club-members-grid">
           {/* Approved Members List */}
           <div className="glass-panel club-panel-section">
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '15px' }}>
-              <h2>👥 Club Roster</h2>
-              {isPresident && (
-                <button 
-                  onClick={handleSyncRoster} 
-                  disabled={syncingRoster}
-                  className="btn btn-primary btn-sm"
-                  style={{ display: 'flex', alignItems: 'center', gap: '5px' }}
-                >
-                  🔄 {syncingRoster ? 'Sincronizando...' : 'Sincronizar Roster'}
-                </button>
-              )}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', gap: '10px', flexWrap: 'wrap' }}>
+              <h2 style={{ margin: 0 }}>👥 Club Roster ({filteredApprovedMembers.length}/{approvedMembers.length})</h2>
+            </div>
+            <div className="roster-filter-bar">
+              <input
+                type="text"
+                className="roster-search-input"
+                placeholder="🔍 Search member by name or #TAG..."
+                value={rosterSearch}
+                onChange={(e) => setRosterSearch(e.target.value)}
+              />
+              <div className="roster-role-pills">
+                {[
+                  { key: 'all', label: 'All' },
+                  { key: 'leaders', label: 'Leaders' },
+                  { key: 'senior', label: 'Seniors' },
+                  { key: 'member', label: 'Members' },
+                  { key: 'unlinked', label: 'Unlinked' },
+                ].map((f) => (
+                  <button
+                    key={f.key}
+                    type="button"
+                    className={`roster-pill-btn ${rosterRoleFilter === f.key ? 'active' : ''}`}
+                    onClick={() => setRosterRoleFilter(f.key)}
+                  >
+                    {f.label}
+                  </button>
+                ))}
+              </div>
             </div>
             <div className="roster-list">
-              {approvedMembers.map(member => (
+              {filteredApprovedMembers.map(member => (
                 <div 
                   key={member.id} 
                   className="roster-item"
