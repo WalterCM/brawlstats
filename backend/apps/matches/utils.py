@@ -200,7 +200,7 @@ def ingest_player_matches(player):
     else:
         new_interval = player.sync_interval_h * 1.5
 
-    new_interval = max(2, min(720, new_interval))
+    new_interval = max(2, min(24, new_interval))
     if gap_suspected:
         new_interval = min(new_interval, 2.0)
     player.last_sync_at = now

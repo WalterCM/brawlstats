@@ -17,8 +17,9 @@ class Command(BaseCommand):
         now = timezone.now()
         due = Player.objects.filter(
             Q(last_sync_at__isnull=True) | Q(last_sync_at__lte=now - timedelta(hours=1)),
+            Q(club_membership__is_active=True) | Q(user__isnull=False) | Q(supabase_auth_id__startswith='django-user-'),
             player_tag__isnull=False,
-        ).exclude(player_tag__exact='')
+        ).exclude(player_tag__exact='').distinct()
 
         # Second pass: check exact interval
         due = [p for p in due if p.last_sync_at is None or
