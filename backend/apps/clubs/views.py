@@ -17,6 +17,13 @@ def _is_player_linked(player):
     return bool(player.user_id is not None or (player.supabase_auth_id or '').startswith('django-user-'))
 
 
+def _compute_senior_slots(total_members, max_senior_pct, current_seniors):
+    """Compute max senior slots (excluding president/VP) and remaining available slots."""
+    max_seniors = max(1, int(total_members * max_senior_pct / 100))
+    available_slots = max(0, max_seniors - current_seniors)
+    return max_seniors, available_slots
+
+
 def _link_user_to_player(target_user, target_player):
     """Link target_user to target_player, migrating forum posts from any temp player."""
     old_auth_id = f"django-user-{target_user.id}"
@@ -218,11 +225,11 @@ class ClubViewSet(viewsets.ModelViewSet):
                     m._is_senior_candidate = False
                     scored.append((senior_score, m.role, m))
 
-                # Determine candidates
-                max_senior_pct = club_config.max_senior_pct
-                already_senior_count = sum(1 for _, role, _ in scored if role in ('senior', 'president', 'vice_president'))
-                max_seniors = max(1, round(len(active_members) * max_senior_pct / 100))
-                available_slots = max(0, max_seniors - already_senior_count)
+                # Determine candidates (count only 'senior' role, excluding president/vice_president)
+                already_senior_count = sum(1 for _, role, _ in scored if role == 'senior')
+                _, available_slots = _compute_senior_slots(
+                    len(active_members), club_config.max_senior_pct, already_senior_count
+                )
 
                 scored.sort(key=lambda x: x[0], reverse=True)
                 candidate_count = 0
@@ -1095,10 +1102,11 @@ class ClubViewSet(viewsets.ModelViewSet):
 
         # Sort by senior_score descending to find candidates
         scored = sorted(leaderboard, key=lambda x: x['senior_score'], reverse=True)
-        # Count how many are already senior/president/vp (they keep their role regardless)
-        already_senior_count = sum(1 for m in scored if m['role'] in ('senior', 'president', 'vice_president'))
-        max_seniors = max(1, round(len(leaderboard) * max_senior_pct / 100))
-        available_slots = max(0, max_seniors - already_senior_count)
+        # Count only 'senior' role (excluding president and vice_president)
+        already_senior_count = sum(1 for m in scored if m['role'] == 'senior')
+        max_seniors, available_slots = _compute_senior_slots(
+            len(leaderboard), max_senior_pct, already_senior_count
+        )
 
         # Mark candidates: non-senior members with highest senior_score filling available slots
         candidate_count = 0

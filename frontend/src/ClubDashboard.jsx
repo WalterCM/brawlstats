@@ -76,7 +76,7 @@ export default function ClubDashboard({
   // Club Stats State
   const [clubStats, setClubStats] = useState(null);
   const [loadingStats, setLoadingStats] = useState(false);
-  const [sortBy, setSortBy] = useState('win_rate');
+  const [sortBy, setSortBy] = useState('senior_score');
 
   // Internal tab for club pages (stats/roster)
   const [activeClubTab, setActiveClubTab] = useState('stats');
@@ -766,24 +766,26 @@ export default function ClubDashboard({
   const approvedMembers = club.members.filter(m => m.is_approved && m.is_active);
   const inactiveMembers = club.members.filter(m => m.is_approved && !m.is_active);
   const pendingJoinMembers = club.members.filter(m => !m.is_approved);
-  const seniorCandidates = [...approvedMembers]
-    .filter(m => m.is_senior_candidate)
+  const seniorRanking = [...approvedMembers]
+    .filter(m => m.role === 'member')
     .sort((a, b) => (b.senior_score || 0) - (a.senior_score || 0));
 
-  const filteredApprovedMembers = approvedMembers.filter((m) => {
-    const query = rosterSearch.trim().toLowerCase();
-    const matchesSearch =
-      !query ||
-      (m.player_name || '').toLowerCase().includes(query) ||
-      (m.player_tag || '').toLowerCase().includes(query);
+  const filteredApprovedMembers = [...approvedMembers]
+    .filter((m) => {
+      const query = rosterSearch.trim().toLowerCase();
+      const matchesSearch =
+        !query ||
+        (m.player_name || '').toLowerCase().includes(query) ||
+        (m.player_tag || '').toLowerCase().includes(query);
 
-    if (!matchesSearch) return false;
-    if (rosterRoleFilter === 'leaders') return m.role === 'president' || m.role === 'vice_president';
-    if (rosterRoleFilter === 'senior') return m.role === 'senior';
-    if (rosterRoleFilter === 'member') return m.role === 'member';
-    if (rosterRoleFilter === 'unlinked') return !m.is_linked;
-    return true;
-  });
+      if (!matchesSearch) return false;
+      if (rosterRoleFilter === 'leaders') return m.role === 'president' || m.role === 'vice_president';
+      if (rosterRoleFilter === 'senior') return m.role === 'senior';
+      if (rosterRoleFilter === 'member') return m.role === 'member';
+      if (rosterRoleFilter === 'unlinked') return !m.is_linked;
+      return true;
+    })
+    .sort((a, b) => (b.senior_score || 0) - (a.senior_score || 0));
 
   return (
     <div className="club-page-wrapper">
@@ -848,14 +850,14 @@ export default function ClubDashboard({
         </div>
       )}
 
-      {/* Dedicated Senior Recommendations Card */}
+      {/* Dedicated Seniority Ranking & Recommendations Card */}
       {(view === 'stats' || view === 'roster') && (
         <div className="glass-panel senior-recommendations-card">
           <div className="senior-recommendations-header">
             <div>
-              <h3 style={{ margin: 0 }}>🎖️ Recomendados para Senior</h3>
+              <h3 style={{ margin: 0 }}>🎖️ Ranking de Seniority y Candidatos</h3>
               <p className="small text-muted" style={{ margin: '4px 0 0' }}>
-                Basado en días en el club y actividad competitiva (solo recomendación)
+                Lista de miembros regulares ordenada por puntaje de seniority (independiente de cupos)
               </p>
             </div>
             {clubStats?.senior_config && (
@@ -866,18 +868,21 @@ export default function ClubDashboard({
             )}
           </div>
 
-          {seniorCandidates.length === 0 ? (
+          {seniorRanking.length === 0 ? (
             <p className="small text-muted" style={{ margin: '10px 0 0' }}>
-              No hay candidatos recomendados actualmente (sin cupos disponibles o faltan métricas).
+              No hay miembros regulares evaluables en este momento.
             </p>
           ) : (
             <div className="senior-candidates-grid">
-              {seniorCandidates.map((member) => (
+              {seniorRanking.map((member, idx) => (
                 <div
                   key={member.id}
                   className="senior-candidate-row"
                   onClick={() => navigate(`/stats/member/${String(member.player_tag || member.player).replace('#', '')}`)}
                 >
+                  <span style={{ fontWeight: 800, color: idx < 3 ? '#ffb700' : 'var(--color-text-muted)', minWidth: '24px' }}>
+                    #{idx + 1}
+                  </span>
                   {member.avatar_id ? (
                     <img
                       src={`https://cdn.brawlify.com/profile-icons/regular/${member.avatar_id}.png`}
@@ -888,15 +893,19 @@ export default function ClubDashboard({
                     <div className="roster-avatar-fallback">👤</div>
                   )}
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontWeight: 700, color: '#fff' }}>{member.player_name}</div>
+                    <div style={{ fontWeight: 700, color: '#fff', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                      {member.player_name}
+                    </div>
                     <div className="small text-muted">
-                      🏆 Score: <strong>{member.senior_score}</strong>
+                      🏆 <strong>{member.senior_score ?? 0}</strong>
                       {member.days_in_club !== null && member.days_in_club !== undefined && (
                         <> · 📅 {member.days_in_club}d</>
                       )}
                     </div>
                   </div>
-                  <span className="senior-candidate-badge">CANDIDATO</span>
+                  {member.is_senior_candidate && (
+                    <span className="senior-candidate-badge">CANDIDATO</span>
+                  )}
                 </div>
               ))}
             </div>
