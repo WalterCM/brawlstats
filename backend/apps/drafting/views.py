@@ -2,6 +2,7 @@ import math
 import re
 from django.conf import settings
 from django.db.models import Count, Q, Sum
+from django.utils import timezone
 from rest_framework import viewsets, views, response, status
 from apps.core.models import Brawler, Map
 from apps.core.serializers import BrawlerSerializer
@@ -55,6 +56,9 @@ class DraftSuggestionView(views.APIView):
         enable_turns = data.get('enable_turns', True)
         active_team = data.get('active_team', 'allied')
         draft_type = data.get('draft_type', 'ranked')
+        action_type = data.get('action_type', 'pick')
+        if action_type not in ('ban', 'pick'):
+            action_type = 'pick'
 
         if not map_id:
             return response.Response({"error": "map_id is required"}, status=status.HTTP_400_BAD_REQUEST)
@@ -89,22 +93,32 @@ class DraftSuggestionView(views.APIView):
         trophy_filter = Q(draft_type='ranked') | Q(draft_type='normal', my_brawler_trophies__gte=min_trophies) | Q(draft_type='normal', my_brawler_trophies__isnull=True)
 
         brawlers = list(Brawler.objects.exclude(id__in=excluded_ids))
-        total_map_matches = Match.objects.filter(player=player, map=target_map).filter(trophy_filter).count()
+        all_brawlers_map = {b.id: b.name for b in Brawler.objects.all()}
+        now = timezone.now()
+        decay_lambda = 0.01  # ~50% weight at 70 days
+
+        def decay_weight(dt):
+            if not dt:
+                return 1.0
+            age_days = max(0.0, (now - dt).total_seconds() / 86400.0)
+            return math.exp(-decay_lambda * age_days)
 
         # --- Bulk prefetching to avoid N+1 queries on remote/serverless DB ---
-        personal_stats_qs = (
+        personal_by_brawler = {}  # brawler_id -> [weighted_games, weighted_wins, raw_games, raw_wins]
+        total_map_matches = 0.0
+        for my_bid, res, dt in (
             Match.objects.filter(player=player, map=target_map, my_brawler__isnull=False)
             .filter(trophy_filter)
-            .values('my_brawler_id')
-            .annotate(
-                games=Count('id'),
-                wins=Count('id', filter=Q(result='victory')),
-            )
-        )
-        personal_by_brawler = {
-            row['my_brawler_id']: (row['games'], row['wins'])
-            for row in personal_stats_qs
-        }
+            .values_list('my_brawler_id', 'result', 'date')
+        ):
+            w = decay_weight(dt)
+            total_map_matches += w
+            entry = personal_by_brawler.setdefault(my_bid, [0.0, 0.0, 0, 0])
+            entry[0] += w
+            entry[2] += 1
+            if res == 'victory':
+                entry[1] += w
+                entry[3] += 1
 
         meta_map_by_range = {}
         meta_map_any = {}
@@ -123,7 +137,7 @@ class DraftSuggestionView(views.APIView):
         # Matchup prefetch (Component B)
         perc_avg_map = {}
         meta_matchup_map = {}
-        vs_matches_map = {}  # (my_brawler_id, enemy_id) -> dict[match_id, result]
+        vs_matches_map = {}  # (my_brawler_id, enemy_id) -> dict[match_id, (result, date)]
 
         if valid_enemies:
             perc_qs = Perception.objects.filter(player=player, brawler_rival_id__in=valid_enemies).filter(
@@ -144,22 +158,33 @@ class DraftSuggestionView(views.APIView):
             if target_map.mode:
                 base_vs_qs = base_vs_qs.filter(mode=target_map.mode)
 
-            for my_bid, rival_id, m_id, res in base_vs_qs.filter(
+            for my_bid, rival_id, m_id, res, dt in base_vs_qs.filter(
                 draft_events__brawler_id__in=valid_enemies,
                 draft_events__team='enemy',
                 draft_events__type='pick',
-            ).values_list('my_brawler_id', 'draft_events__brawler_id', 'id', 'result'):
-                vs_matches_map.setdefault((my_bid, rival_id), {})[m_id] = res
+            ).values_list('my_brawler_id', 'draft_events__brawler_id', 'id', 'result', 'date'):
+                vs_matches_map.setdefault((my_bid, rival_id), {})[m_id] = (res, dt)
 
-            for my_bid, rival_id, m_id, res in base_vs_qs.filter(
+            for my_bid, rival_id, m_id, res, dt in base_vs_qs.filter(
                 perceptions__brawler_rival_id__in=valid_enemies,
-            ).values_list('my_brawler_id', 'perceptions__brawler_rival_id', 'id', 'result'):
-                vs_matches_map.setdefault((my_bid, rival_id), {})[m_id] = res
+            ).values_list('my_brawler_id', 'perceptions__brawler_rival_id', 'id', 'result', 'date'):
+                vs_matches_map.setdefault((my_bid, rival_id), {})[m_id] = (res, dt)
+
+        # Ban threat prefetch: negative personal perceptions against candidate brawlers
+        ban_threat_perc = {}
+        if action_type == 'ban':
+            for row in (
+                Perception.objects.filter(player=player)
+                .values('brawler_rival_id')
+                .annotate(sum_val=Sum('value'), cnt=Count('id'))
+            ):
+                if row['cnt']:
+                    ban_threat_perc[row['brawler_rival_id']] = row['sum_val'] / row['cnt']
 
         # Synergy prefetch (Component C)
-        syn_matches_map = {}  # (my_brawler_id, ally_id) -> dict[match_id, result]
+        syn_matches_map = {}  # (my_brawler_id, ally_id) -> dict[match_id, (result, date)]
         if valid_allies:
-            for my_bid, ally_id, m_id, res in (
+            for my_bid, ally_id, m_id, res, dt in (
                 Match.objects.filter(
                     player=player,
                     my_brawler__isnull=False,
@@ -167,32 +192,66 @@ class DraftSuggestionView(views.APIView):
                     draft_events__team='allied',
                 )
                 .filter(trophy_filter)
-                .values_list('my_brawler_id', 'draft_events__brawler_id', 'id', 'result')
+                .values_list('my_brawler_id', 'draft_events__brawler_id', 'id', 'result', 'date')
             ):
-                syn_matches_map.setdefault((my_bid, ally_id), {})[m_id] = res
+                syn_matches_map.setdefault((my_bid, ally_id), {})[m_id] = (res, dt)
+
+        def resolve_meta(brawler_id):
+            meta_map = (
+                meta_map_by_range.get((brawler_id, 'Diamond I+'))
+                or meta_map_by_range.get((brawler_id, '1000+'))
+                or meta_map_any.get(brawler_id)
+            )
+            if meta_map is not None:
+                return meta_map.win_rate, meta_map.pick_rate, True
+            if brawler_id in meta_brawler_latest:
+                mb = meta_brawler_latest[brawler_id]
+                return mb.win_rate * 0.6, mb.pick_rate, False
+            return 0.5 * 0.6, 0.01, False
+
+        popular_brawler_ids = [
+            bid for bid, _ in sorted(
+                ((b_id, resolve_meta(b_id)[1]) for b_id in all_brawlers_map),
+                key=lambda x: x[1],
+                reverse=True,
+            )
+        ]
 
         suggestions = []
 
         for b in brawlers:
-            # --- 1. Component A: Adjusted Win Rate (Bayesian Beta Smoothing) ---
-            games_player, wins_player = personal_by_brawler.get(b.id, (0, 0))
+            win_rate_meta, pick_rate_meta, has_map_meta = resolve_meta(b.id)
 
-            # Global Meta map win rate (fallback to global meta stats, fallback to 0.5)
-            meta_map = (
-                meta_map_by_range.get((b.id, 'Diamond I+'))
-                or meta_map_by_range.get((b.id, '1000+'))
-                or meta_map_any.get(b.id)
-            )
-            if meta_map is not None:
-                win_rate_meta = meta_map.win_rate
-                pick_rate_meta = meta_map.pick_rate
-            elif b.id in meta_brawler_latest:
-                meta_brawler = meta_brawler_latest[b.id]
-                win_rate_meta = meta_brawler.win_rate * 0.6
-                pick_rate_meta = meta_brawler.pick_rate
-            else:
-                win_rate_meta = 0.5 * 0.6
-                pick_rate_meta = 0.01
+            if action_type == 'ban':
+                # Ban mode: prioritize meta threat on this map (high WR + high PR), not personal play count
+                pr_threat = 1.0 - math.exp(-pick_rate_meta / 0.01) if pick_rate_meta > 0 else 0.0
+                threat_score = (win_rate_meta * pr_threat) + (0.25 * pick_rate_meta)
+                reasons = []
+                if has_map_meta and pick_rate_meta >= 0.05:
+                    reasons.append(f"{pick_rate_meta * 100:.1f}% uso aquí")
+                if win_rate_meta >= 0.54:
+                    reasons.append(f"{win_rate_meta * 100:.0f}% WR meta")
+                avg_rival_perc = ban_threat_perc.get(b.id)
+                if avg_rival_perc is not None and avg_rival_perc <= -0.5:
+                    threat_score *= 1.12
+                    reasons.append("Te counterea")
+
+                suggestions.append({
+                    "brawler": BrawlerSerializer(b).data,
+                    "score": round(threat_score, 4),
+                    "reasons": reasons[:3] or ["Amenaza meta"],
+                    "components": {
+                        "A_adjusted_win_rate": round(win_rate_meta, 4),
+                        "B_matchup_factor": 1.0,
+                        "C_synergy_factor": 1.0,
+                        "D_meta_relevance": round(pick_rate_meta, 4),
+                        "E_confidence_penalty": 1.0,
+                    },
+                })
+                continue
+
+            # --- 1. Component A: Adjusted Win Rate (Bayesian Beta Smoothing + Temporal Decay) ---
+            games_player, wins_player, raw_games, raw_wins = personal_by_brawler.get(b.id, (0.0, 0.0, 0, 0))
 
             k_prior = 8.0
             alpha_prior = win_rate_meta * k_prior
@@ -200,18 +259,14 @@ class DraftSuggestionView(views.APIView):
 
             score_a = (wins_player + alpha_prior) / (games_player + alpha_prior + beta_prior)
 
-            # --- 2. Component B: Matchup Factor ---
+            # --- 2. Component B: Matchup Factor (bounded) ---
             score_b = 1.0
+            best_matchup_reason = None
             for enemy_id in valid_enemies:
                 meta_matchup_wr = meta_matchup_map.get((b.id, enemy_id), 0.5)
 
                 if (b.id, enemy_id) in perc_avg_map:
                     avg_value = perc_avg_map[(b.id, enemy_id)]
-                    # Linear interpolation for rating (from -2.0 to 1.0)
-                    # -2.0 -> 0.65 (hard counter)
-                    # -1.0 -> 0.85 (hard)
-                    #  0.0 -> 1.00 (neutral)
-                    #  1.0 -> 1.15 (easy)
                     if avg_value <= -1.0:
                         factor = 0.85 + (avg_value - (-1.0)) * 0.20
                     else:
@@ -219,38 +274,49 @@ class DraftSuggestionView(views.APIView):
                 else:
                     match_results = vs_matches_map.get((b.id, enemy_id))
                     if match_results:
-                        games_count = len(match_results)
-                        wins_count = sum(1 for r in match_results.values() if r == 'victory')
+                        w_games = 0.0
+                        w_wins = 0.0
+                        for res, dt in match_results.values():
+                            w = decay_weight(dt)
+                            w_games += w
+                            if res == 'victory':
+                                w_wins += w
                         k_match_prior = 5.0
                         alpha_match_prior = meta_matchup_wr * k_match_prior
-                        smoothed_match_wr = (wins_count + alpha_match_prior) / (games_count + k_match_prior)
+                        smoothed_match_wr = (w_wins + alpha_match_prior) / (w_games + k_match_prior)
                         factor = smoothed_match_wr / 0.5
                     else:
                         factor = meta_matchup_wr / 0.5
 
+                factor = max(0.65, min(1.35, factor))
+                if factor >= 1.10 and best_matchup_reason is None:
+                    best_matchup_reason = f"Fuerte vs {all_brawlers_map.get(enemy_id, 'rival')}"
                 score_b *= factor
 
-            # --- 3. Component C: Synergy Factor ---
+            score_b = max(0.65, min(1.45, score_b))
+
+            # --- 3. Component C: Synergy Factor (with Temporal Decay) ---
             synergy_factors = []
             for ally_id in valid_allies:
                 syn_results = syn_matches_map.get((b.id, ally_id))
-                games_synergy = len(syn_results) if syn_results else 0
-                wins_synergy = sum(1 for r in syn_results.values() if r == 'victory') if syn_results else 0
-
-                if games_synergy >= 5:
+                if syn_results and len(syn_results) >= 5:
+                    w_games = 0.0
+                    w_wins = 0.0
+                    for res, dt in syn_results.values():
+                        w = decay_weight(dt)
+                        w_games += w
+                        if res == 'victory':
+                            w_wins += w
                     alpha_syn = 2.5
                     beta_syn = 2.5
-                    syn_rate = (wins_synergy + alpha_syn) / (games_synergy + alpha_syn + beta_syn)
+                    syn_rate = (w_wins + alpha_syn) / (w_games + alpha_syn + beta_syn)
                     factor = syn_rate / 0.5
                 else:
                     factor = 1.0
 
                 synergy_factors.append(factor)
 
-            if synergy_factors:
-                score_c = sum(synergy_factors) / len(synergy_factors)
-            else:
-                score_c = 1.0
+            score_c = sum(synergy_factors) / len(synergy_factors) if synergy_factors else 1.0
 
             # --- 4. Component E: Confidence Penalty ---
             score_e = 1.0 - 0.2 * math.exp(-games_player / 5.0)
@@ -258,16 +324,25 @@ class DraftSuggestionView(views.APIView):
             # --- 5. Bayesian Pick Rate Smoothing with Damping Anchor ---
             k_pick_prior = 20.0
             raw_effective_pr = (games_player + pick_rate_meta * k_pick_prior) / (total_map_matches + k_pick_prior)
-            # Blend 80% effective pick rate with 20% global meta to keep a baseline anchor/damping
             effective_pick_rate = 0.8 * raw_effective_pr + 0.2 * pick_rate_meta
 
-            # Combined Suggestion Score using the new formula with smooth pick rate penalty (scale = 0.005)
             pr_multiplier = 1.0 - math.exp(-effective_pick_rate / 0.005) if effective_pick_rate > 0 else 0.0
             combined_score = (score_a * score_b * score_c * score_e * pr_multiplier) + (0.15 * effective_pick_rate)
+
+            reasons = []
+            if raw_games >= 3 and (raw_wins / raw_games) >= 0.55:
+                reasons.append(f"{round((raw_wins / raw_games) * 100)}% WR ({raw_games}p)")
+            if best_matchup_reason:
+                reasons.append(best_matchup_reason)
+            if score_c >= 1.08:
+                reasons.append("Buena sinergia")
+            if has_map_meta and win_rate_meta >= 0.54:
+                reasons.append("Meta Top")
 
             suggestions.append({
                 "brawler": BrawlerSerializer(b).data,
                 "score": round(combined_score, 4),
+                "reasons": reasons[:3],
                 "components": {
                     "A_adjusted_win_rate": round(score_a, 4),
                     "B_matchup_factor": round(score_b, 4),
@@ -282,6 +357,8 @@ class DraftSuggestionView(views.APIView):
 
         return response.Response({
             "map_id": map_id,
+            "action_type": action_type,
+            "popular_brawler_ids": popular_brawler_ids,
             "suggestions": suggestions[:15]  # Top 15 suggestions
         })
 

@@ -118,6 +118,8 @@ function App() {
 
   const [activeSlot, setActiveSlot] = useState({ type: 'allies_banned', index: 0 });
   const [suggestions, setSuggestions] = useState([]);
+  const [popularBrawlerIds, setPopularBrawlerIds] = useState([]);
+  const [suggestionActionType, setSuggestionActionType] = useState('pick');
 
   // Post match Logger Modal State
   const [showMatchLogger, setShowMatchLogger] = useState(false);
@@ -282,6 +284,7 @@ function App() {
       const enemiesBanned = draft.enemies_banned.filter(Boolean).map(b => b.id);
 
       const activeTeam = activeSlot.type.startsWith('allies') ? 'allied' : 'enemy';
+      const actionType = activeSlot.type.includes('banned') ? 'ban' : 'pick';
       const res = await api.fetchSuggestions(
         selectedMap.id,
         alliesPicked,
@@ -291,9 +294,12 @@ function App() {
         draftType === 'ranked' ? enableTurns : false,
         activeTeam,
         draftType,
-        debouncedSuggestionTrophyThreshold
+        debouncedSuggestionTrophyThreshold,
+        actionType
       );
       setSuggestions(res.suggestions || []);
+      setPopularBrawlerIds(res.popular_brawler_ids || []);
+      setSuggestionActionType(res.action_type || actionType);
     } catch (err) {
       console.error("Error fetching suggestions:", err);
     }
@@ -856,11 +862,18 @@ function App() {
     return matchesSearch && matchesMap;
   });
 
-  const filteredBrawlers = brawlers.filter(b => {
-    const matchesSearch = b.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesClass = selectedClass === 'All' || b.class_name === selectedClass;
-    return matchesSearch && matchesClass;
-  });
+  const popularRankMap = new Map(popularBrawlerIds.map((id, idx) => [String(id), idx]));
+  const filteredBrawlers = brawlers
+    .filter(b => {
+      const matchesSearch = b.name.toLowerCase().includes(searchQuery.toLowerCase());
+      const matchesClass = selectedClass === 'All' || b.class_name === selectedClass;
+      return matchesSearch && matchesClass;
+    })
+    .sort((a, b) => {
+      const rankA = popularRankMap.has(String(a.id)) ? popularRankMap.get(String(a.id)) : 9999;
+      const rankB = popularRankMap.has(String(b.id)) ? popularRankMap.get(String(b.id)) : 9999;
+      return rankA - rankB;
+    });
 
   const brawlerClasses = ['All', 'Damage Dealer', 'Tank', 'Marksman', 'Assassin', 'Support', 'Controller', 'Artillery'];
 
@@ -1655,8 +1668,12 @@ function App() {
 
         {/* Right Panel: Recommendations Suggestions */}
         <section className="right-panel glass-panel">
-          <h2>Suggestions</h2>
-          <p className="suggestions-meta">Powered by Bayesian Smoothing</p>
+          <h2>{suggestionActionType === 'ban' ? '🚫 Ban Suggestions' : '🎯 Pick Suggestions'}</h2>
+          <p className="suggestions-meta">
+            {suggestionActionType === 'ban'
+              ? 'Top meta threats & counters on this map'
+              : 'Bayesian Smoothing + Temporal Decay'}
+          </p>
 
           <div style={{
             background: 'rgba(0, 0, 0, 0.2)',
@@ -1699,6 +1716,9 @@ function App() {
               <div
                 key={item.brawler.id}
                 className={`suggestion-card ${index < 3 ? 'top-pick glow-gold' : ''}`}
+                style={{ cursor: 'pointer' }}
+                onClick={() => placeBrawler(item.brawler)}
+                title={`Click to assign ${item.brawler.name} to active slot`}
               >
                 <div className="suggestion-rank">#{index + 1}</div>
                 <img src={item.brawler.image_url} alt={item.brawler.name} className="sug-img" />
@@ -1706,6 +1726,13 @@ function App() {
                 <div className="suggestion-details">
                   <span className="sug-name">{item.brawler.name}</span>
                   <span className="sug-class">{item.brawler.class_name}</span>
+                  {item.reasons && item.reasons.length > 0 && (
+                    <div className="sug-reasons-row">
+                      {item.reasons.map((r, rIdx) => (
+                        <span key={rIdx} className="sug-reason-chip">{r}</span>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="suggestion-score-container">

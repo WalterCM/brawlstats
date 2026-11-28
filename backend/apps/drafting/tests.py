@@ -1062,6 +1062,68 @@ class DraftAssistantTests(TestCase):
         self.assertEqual(DraftEvent.objects.filter(match=matches[0]).count(), 1)
         self.assertEqual(DraftEvent.objects.filter(match=matches[1]).count(), 1)
 
+    def test_ban_mode_and_temporal_decay_suggestions(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        from apps.brawlers.models import MetaMapStats
+
+        MetaMapStats.objects.create(
+            brawler=self.colt,
+            map=self.stone_fort,
+            win_rate=0.60,
+            pick_rate=0.12,
+            category='best_pick',
+            trophy_range='Diamond I+',
+        )
+        MetaMapStats.objects.create(
+            brawler=self.shelly,
+            map=self.stone_fort,
+            win_rate=0.45,
+            pick_rate=0.02,
+            category='not_recommended',
+            trophy_range='Diamond I+',
+        )
+
+        # Ban mode should rank Colt #1 even with 0 personal matches
+        ban_res = self.client.post(
+            reverse('draft-suggest'),
+            {'map_id': self.stone_fort.id, 'action_type': 'ban'},
+            content_type='application/json',
+            HTTP_X_SUPABASE_USER_ID='supabase-test-uid-123',
+        )
+        self.assertEqual(ban_res.status_code, 200)
+        ban_data = ban_res.json()
+        self.assertEqual(ban_data['action_type'], 'ban')
+        self.assertEqual(ban_data['suggestions'][0]['brawler']['id'], self.colt.id)
+        self.assertIn('reasons', ban_data['suggestions'][0])
+        self.assertEqual(ban_data['popular_brawler_ids'][0], self.colt.id)
+
+        # Temporal decay: recent wins outweigh older losses
+        player = Player.objects.get(supabase_auth_id='supabase-test-uid-123')
+        old_dt = timezone.now() - timedelta(days=150)
+        for _ in range(3):
+            m = Match.objects.create(
+                player=player, map=self.stone_fort, my_brawler=self.shelly,
+                mode='Gem Grab', result='defeat', draft_type='ranked',
+            )
+            Match.objects.filter(id=m.id).update(date=old_dt)
+        for _ in range(3):
+            Match.objects.create(
+                player=player, map=self.stone_fort, my_brawler=self.shelly,
+                mode='Gem Grab', result='victory', draft_type='ranked',
+            )
+
+        pick_res = self.client.post(
+            reverse('draft-suggest'),
+            {'map_id': self.stone_fort.id, 'action_type': 'pick'},
+            content_type='application/json',
+            HTTP_X_SUPABASE_USER_ID='supabase-test-uid-123',
+        )
+        self.assertEqual(pick_res.status_code, 200)
+        shelly_sug = next(s for s in pick_res.json()['suggestions'] if s['brawler']['id'] == self.shelly.id)
+        # Because recent wins weigh ~1.0 and 150d-old losses weigh ~0.22, A_adjusted_win_rate > 0.55
+        self.assertGreater(shelly_sug['components']['A_adjusted_win_rate'], 0.55)
+
 
 
 

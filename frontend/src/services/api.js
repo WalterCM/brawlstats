@@ -96,7 +96,7 @@ export const api = {
   },
 
   // Fetch active suggestions based on picks/bans
-  async fetchSuggestions(mapId, alliesPicked, enemiesPicked, alliesBanned, enemiesBanned, enableTurns = true, activeTeam = 'allied', draftType = 'ranked', minTrophies = 1000) {
+  async fetchSuggestions(mapId, alliesPicked, enemiesPicked, alliesBanned, enemiesBanned, enableTurns = true, activeTeam = 'allied', draftType = 'ranked', minTrophies = 1000, actionType = 'pick') {
     const res = await fetch(`${API_BASE_URL}/draft/suggest/`, {
       method: 'POST',
       headers: getAuthHeaders(),
@@ -109,7 +109,8 @@ export const api = {
         enable_turns: enableTurns,
         active_team: activeTeam,
         draft_type: draftType,
-        min_trophies: minTrophies
+        min_trophies: minTrophies,
+        action_type: actionType
       })
     });
     if (!res.ok) throw new Error('Failed to fetch draft suggestions');
