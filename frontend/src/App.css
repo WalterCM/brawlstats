@@ -3209,7 +3209,7 @@
   }
 
   .hide-on-mobile {
-    display: none;
+    display: none !important;
   }
 
   .show-on-mobile-inline {
@@ -3290,17 +3290,62 @@
   .dashboard-section,
   .battle-log-card {
     padding: 14px;
+    width: 100%;
+    overflow-x: hidden;
+  }
+
+  .stats-dashboard-container {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+
+  .dashboard-header {
+    flex-wrap: wrap !important;
+    padding: 12px 14px !important;
+    gap: 10px !important;
+    width: 100%;
+  }
+
+  .match-history-strip,
+  .history-strip-dots {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .match-item {
+    flex-wrap: wrap !important;
+    gap: 10px !important;
+    padding: 12px !important;
+    width: 100%;
+  }
+
+  .match-info,
+  .match-result {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .match-result {
+    align-items: flex-start;
   }
 
   .kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 10px !important;
+    width: 100%;
   }
 
   .kpi-card {
     padding: 12px !important;
     gap: 10px !important;
     min-width: 0;
+    width: 100%;
+  }
+
+  .kpi-details {
+    min-width: 0;
+    flex: 1;
   }
 
   .kpi-icon-wrapper {

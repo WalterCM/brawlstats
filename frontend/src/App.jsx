@@ -1079,12 +1079,12 @@ function App() {
             <span className="hide-on-mobile">{showGlobalFilters ? 'Close Filters' : 'Filters'}</span>
           </button>
           <button 
-            className="btn"
+            className="btn hide-on-mobile"
             onClick={() => setShowHomeMapBrowser(true)}
             style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', padding: '6px 12px' }}
           >
             <span>🗺️</span>
-            <span className="hide-on-mobile">Browse Maps</span>
+            <span>Browse Maps</span>
           </button>
           <button 
             className="btn btn-primary"
