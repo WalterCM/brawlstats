@@ -147,14 +147,23 @@ export default function SiteAdminPanel({ me }) {
                 onClick={handleMockMetaSync}
                 disabled={syncingMeta}
               >
-                {syncingMeta ? '⏳ Actualizando...' : '🔄 Actualizar Metagame (Preview)'}
+                {syncingMeta ? '⏳ Disparando...' : '🔄 Actualizar Metagame'}
               </button>
             </div>
 
             {syncResult && (
               <div className="club-alert club-alert-success" style={{ marginTop: '14px', marginBottom: 0 }}>
-                <strong>[{syncResult.status.toUpperCase()}]</strong> {syncResult.message} (
-                {new Date(syncResult.synced_at).toLocaleTimeString()})
+                <strong>[{syncResult.status.toUpperCase()}]</strong> {syncResult.message}{' '}
+                {syncResult.actions_url && (
+                  <a
+                    href={syncResult.actions_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{ color: '#fff', textDecoration: 'underline', marginLeft: '6px' }}
+                  >
+                    Ver en GitHub Actions ↗
+                  </a>
+                )}
               </div>
             )}
           </div>

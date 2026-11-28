@@ -8,9 +8,11 @@ Scripts locales para extraer estadísticas competitivas de brawlers por mapa y g
 
 ## Fuentes
 
-1. **`scrape_brawlplanet.py`** (Principal): Extrae datos SSR de `brawlplanet.com` usando `curl-cffi` (~26 mapas, ~35s, sin navegador).
-2. **`scrape_brawlify.py`** (Complementario): Extrae datos de Brawlify usando Playwright + Chromium.
-3. **`merge_sources.py`**: Combina ambas fuentes en los JSON finales.
+1. **`scrape_brawlplanet.py`** (Principal): Extrae datos Ranked (`Diamond I+`) desde `pl-results.json.gz` usando `curl-cffi` (sin navegador).
+2. **`scrape_brawlify.py`** (Opcional): Extrae datos de `1000+` trofeos desde Brawlify usando Playwright + Chromium.
+3. **`merge_sources.py`**: Mantiene separados los registros Ranked (`Diamond I+`) de BrawlPlanet sin sobrescribirlos con `1000+` de Brawlify, y recalcula los promedios globales.
+
+> `sync_meta_stats` aplica por defecto una retención de **30 días** (`--retention-days 30`) para no acumular snapshots históricos innecesarios en Supabase.
 
 ---
 

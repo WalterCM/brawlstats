@@ -16,6 +16,9 @@ Este documento define el contexto técnico, la arquitectura, las convenciones y 
 
 ```text
 brawlstats/
+├── .github/workflows/
+│   ├── sync_matches.yml           # Cron cada 2h de adaptive_sync (GitHub Actions)
+│   └── sync_meta.yml              # Cron lunes/jueves del pipeline de Metagame
 ├── api/
 │   └── index.py                   # Entrypoint WSGI para Vercel (@vercel/python)
 ├── backend/                       # API REST Django 5 + Django REST Framework
@@ -24,11 +27,11 @@ brawlstats/
 │   │   ├── urls.py                # Enrutamiento /api/ y /admin/
 │   │   └── wsgi.py                # WSGI application
 │   ├── apps/
-│   │   ├── core/                  # Player, Brawler, Map, Auth/Token, Middleware, seed_catalog, sync_meta_stats
+│   │   ├── core/                  # Player (user OneToOne), Brawler, Map, Token Auth, SiteAdmin, seed_catalog (api.brawlapi.com), sync_meta_stats (30d retention)
 │   │   ├── brawlers/              # MetaBrawlerStats, MetaMatchup, MetaMapStats
-│   │   ├── matches/               # Match, DraftEvent, adaptive_sync, ingest_club_matches
+│   │   ├── matches/               # Match, DraftEvent, SyncLog, adaptive_sync, ingest_club_matches
 │   │   ├── drafting/              # Perception y motor de recomendación (DraftSuggestionView)
-│   │   └── clubs/                 # Club, ClubMember, LinkRequest, ClubConfig y Foro interno
+│   │   └── clubs/                 # Club, ClubMember, LinkRequest, ClubConfig, Seniority y Foro interno
 │   ├── manage.py
 │   ├── requirements.txt
 │   ├── .env.example
@@ -40,6 +43,8 @@ brawlstats/
 │   │   ├── services/api.js        # Cliente REST hacia /api con TokenAuthentication
 │   │   ├── utils/                 # helpers, matchFilters
 │   │   ├── test/                  # Suite Vitest + Testing Library
+│   │   ├── ClubDashboard.jsx      # My Club (Stats + Roster & Admin + Forum)
+│   │   ├── SiteAdminPanel.jsx     # Panel /site-admin para administradores del sitio
 │   │   └── App.jsx                # Rutas y vistas principales
 │   ├── package.json
 │   └── vite.config.js             # Proxy local /api -> http://127.0.0.1:8000

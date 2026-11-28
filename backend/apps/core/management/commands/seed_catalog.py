@@ -10,7 +10,8 @@ class Command(BaseCommand):
         self.stdout.write(self.style.NOTICE("Starting catalog seed from api.brawlify.com..."))
 
         headers = {
-            "Accept": "application/json"
+            "Accept": "application/json",
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36",
         }
 
         CLASS_NAME_OVERRIDES = {
@@ -37,7 +38,7 @@ class Command(BaseCommand):
         # 1. Seed Brawlers
         self.stdout.write(self.style.NOTICE("Fetching brawlers catalog..."))
         try:
-            brawlers_res = requests.get("https://api.brawlify.com/v1/brawlers", headers=headers, timeout=15)
+            brawlers_res = requests.get("https://api.brawlapi.com/v1/brawlers", headers=headers, timeout=15)
             if brawlers_res.status_code != 200:
                 raise CommandError(f"Brawlify API returned status code {brawlers_res.status_code} for brawlers.")
             
@@ -57,7 +58,7 @@ class Command(BaseCommand):
                     class_info = item.get("class", {})
                     class_name = class_info.get("name", "Unknown") if isinstance(class_info, dict) else "Unknown"
 
-                    if brawler_id in CLASS_NAME_OVERRIDES:
+                    if brawler_id in CLASS_NAME_OVERRIDES and class_name == "Unknown":
                         class_name = CLASS_NAME_OVERRIDES[brawler_id]
 
                     brawler, created = Brawler.objects.update_or_create(
@@ -78,7 +79,7 @@ class Command(BaseCommand):
         # 2. Seed Maps
         self.stdout.write(self.style.NOTICE("Fetching maps catalog..."))
         try:
-            maps_res = requests.get("https://api.brawlify.com/v1/maps", headers=headers, timeout=15)
+            maps_res = requests.get("https://api.brawlapi.com/v1/maps", headers=headers, timeout=15)
             if maps_res.status_code != 200:
                 raise CommandError(f"Brawlify API returned status code {maps_res.status_code} for maps.")
             

@@ -31,14 +31,14 @@
   },
   {
     "brawler_name": "BOLT",
-    "win_rate": 0.6935,
-    "pick_rate": 0.01885,
+    "win_rate": 0.6985,
+    "pick_rate": 0.02265,
     "brawler_id": "16000106"
   },
   {
     "brawler_name": "DAMIAN",
-    "win_rate": 0.678,
-    "pick_rate": 0.009667,
+    "win_rate": 0.674286,
+    "pick_rate": 0.011571,
     "brawler_id": "16000104"
   },
   {
@@ -49,8 +49,8 @@
   },
   {
     "brawler_name": "STARR NOVA",
-    "win_rate": 0.66875,
-    "pick_rate": 0.008,
+    "win_rate": 0.672,
+    "pick_rate": 0.0088,
     "brawler_id": "16000105"
   },
   {
@@ -67,8 +67,8 @@
   },
   {
     "brawler_name": "OTIS",
-    "win_rate": 0.656667,
-    "pick_rate": 0.0065,
+    "win_rate": 0.654286,
+    "pick_rate": 0.006571,
     "brawler_id": "16000059"
   },
   {
@@ -96,15 +96,9 @@
     "brawler_id": "16000024"
   },
   {
-    "brawler_name": "DARRYL",
-    "win_rate": 0.64,
-    "pick_rate": 0.002,
-    "brawler_id": "16000018"
-  },
-  {
     "brawler_name": "DOUG",
     "win_rate": 0.64,
-    "pick_rate": 0.01425,
+    "pick_rate": 0.0188,
     "brawler_id": "16000071"
   },
   {
@@ -114,6 +108,12 @@
     "brawler_id": "16000019"
   },
   {
+    "brawler_name": "DARRYL",
+    "win_rate": 0.64,
+    "pick_rate": 0.002,
+    "brawler_id": "16000018"
+  },
+  {
     "brawler_name": "CHESTER",
     "win_rate": 0.631429,
     "pick_rate": 0.016,
@@ -121,9 +121,15 @@
   },
   {
     "brawler_name": "MICO",
-    "win_rate": 0.626364,
-    "pick_rate": 0.024455,
+    "win_rate": 0.63,
+    "pick_rate": 0.033625,
     "brawler_id": "16000075"
+  },
+  {
+    "brawler_name": "BO",
+    "win_rate": 0.625556,
+    "pick_rate": 0.042556,
+    "brawler_id": "16000014"
   },
   {
     "brawler_name": "FANG",
@@ -132,15 +138,9 @@
     "brawler_id": "16000054"
   },
   {
-    "brawler_name": "BO",
-    "win_rate": 0.618333,
-    "pick_rate": 0.041833,
-    "brawler_id": "16000014"
-  },
-  {
     "brawler_name": "GRIFF",
-    "win_rate": 0.616667,
-    "pick_rate": 0.024444,
+    "win_rate": 0.615,
+    "pick_rate": 0.025667,
     "brawler_id": "16000050"
   },
   {
@@ -150,6 +150,12 @@
     "brawler_id": "16000051"
   },
   {
+    "brawler_name": "NITA",
+    "win_rate": 0.608235,
+    "pick_rate": 0.021353,
+    "brawler_id": "16000008"
+  },
+  {
     "brawler_name": "LOU",
     "win_rate": 0.608,
     "pick_rate": 0.0022,
@@ -157,26 +163,32 @@
   },
   {
     "brawler_name": "JACKY",
-    "win_rate": 0.600667,
-    "pick_rate": 0.002867,
+    "win_rate": 0.607059,
+    "pick_rate": 0.004,
     "brawler_id": "16000034"
   },
   {
-    "brawler_name": "NITA",
-    "win_rate": 0.598333,
-    "pick_rate": 0.017083,
-    "brawler_id": "16000008"
+    "brawler_name": "NAJIA",
+    "win_rate": 0.600714,
+    "pick_rate": 0.023,
+    "brawler_id": "16000103"
   },
   {
     "brawler_name": "BIBI",
-    "win_rate": 0.595833,
-    "pick_rate": 0.04375,
+    "win_rate": 0.596842,
+    "pick_rate": 0.046947,
     "brawler_id": "16000026"
   },
   {
+    "brawler_name": "PIERCE",
+    "win_rate": 0.595455,
+    "pick_rate": 0.019182,
+    "brawler_id": "16000099"
+  },
+  {
     "brawler_name": "KENJI",
-    "win_rate": 0.594,
-    "pick_rate": 0.025,
+    "win_rate": 0.59375,
+    "pick_rate": 0.02525,
     "brawler_id": "16000085"
   },
   {
@@ -187,8 +199,8 @@
   },
   {
     "brawler_name": "BULL",
-    "win_rate": 0.591111,
-    "pick_rate": 0.034111,
+    "win_rate": 0.5925,
+    "pick_rate": 0.0365,
     "brawler_id": "16000002"
   },
   {
@@ -204,10 +216,10 @@
     "brawler_id": "16000098"
   },
   {
-    "brawler_name": "NAJIA",
-    "win_rate": 0.586,
-    "pick_rate": 0.019,
-    "brawler_id": "16000103"
+    "brawler_name": "COLETTE",
+    "win_rate": 0.586667,
+    "pick_rate": 0.039944,
+    "brawler_id": "16000039"
   },
   {
     "brawler_name": "MINA",
@@ -216,46 +228,64 @@
     "brawler_id": "16000097"
   },
   {
-    "brawler_name": "PIERCE",
+    "brawler_name": "MEEPLE",
     "win_rate": 0.585714,
-    "pick_rate": 0.015857,
-    "brawler_id": "16000099"
-  },
-  {
-    "brawler_name": "SURGE",
-    "win_rate": 0.579167,
-    "pick_rate": 0.02275,
-    "brawler_id": "16000038"
+    "pick_rate": 0.009429,
+    "brawler_id": "16000089"
   },
   {
     "brawler_name": "EMZ",
-    "win_rate": 0.576,
-    "pick_rate": 0.0393,
+    "win_rate": 0.582308,
+    "pick_rate": 0.039,
     "brawler_id": "16000030"
   },
   {
+    "brawler_name": "BROCK",
+    "win_rate": 0.5815,
+    "pick_rate": 0.0426,
+    "brawler_id": "16000003"
+  },
+  {
     "brawler_name": "CROW",
-    "win_rate": 0.575833,
-    "pick_rate": 0.036167,
+    "win_rate": 0.581429,
+    "pick_rate": 0.0385,
     "brawler_id": "16000012"
   },
   {
-    "brawler_name": "COLETTE",
-    "win_rate": 0.574167,
-    "pick_rate": 0.036833,
-    "brawler_id": "16000039"
+    "brawler_name": "SURGE",
+    "win_rate": 0.580769,
+    "pick_rate": 0.024231,
+    "brawler_id": "16000038"
+  },
+  {
+    "brawler_name": "SHADE",
+    "win_rate": 0.578,
+    "pick_rate": 0.0114,
+    "brawler_id": "16000086"
+  },
+  {
+    "brawler_name": "KIT",
+    "win_rate": 0.576,
+    "pick_rate": 0.0244,
+    "brawler_id": "16000076"
+  },
+  {
+    "brawler_name": "FRANK",
+    "win_rate": 0.574545,
+    "pick_rate": 0.016364,
+    "brawler_id": "16000020"
   },
   {
     "brawler_name": "DYNAMIKE",
-    "win_rate": 0.572727,
-    "pick_rate": 0.029636,
+    "win_rate": 0.574167,
+    "pick_rate": 0.02925,
     "brawler_id": "16000009"
   },
   {
-    "brawler_name": "MEEPLE",
-    "win_rate": 0.572,
-    "pick_rate": 0.0088,
-    "brawler_id": "16000089"
+    "brawler_name": "EDGAR",
+    "win_rate": 0.57,
+    "pick_rate": 0.087581,
+    "brawler_id": "16000043"
   },
   {
     "brawler_name": "BARLEY",
@@ -264,10 +294,10 @@
     "brawler_id": "16000006"
   },
   {
-    "brawler_name": "KIT",
+    "brawler_name": "KAZE",
     "win_rate": 0.57,
-    "pick_rate": 0.02375,
-    "brawler_id": "16000076"
+    "pick_rate": 0.019917,
+    "brawler_id": "16000094"
   },
   {
     "brawler_name": "SAM",
@@ -276,10 +306,22 @@
     "brawler_id": "16000060"
   },
   {
+    "brawler_name": "NANI",
+    "win_rate": 0.569091,
+    "pick_rate": 0.014636,
+    "brawler_id": "16000036"
+  },
+  {
     "brawler_name": "LOLA",
     "win_rate": 0.568,
     "pick_rate": 0.0013,
     "brawler_id": "16000053"
+  },
+  {
+    "brawler_name": "BYRON",
+    "win_rate": 0.5675,
+    "pick_rate": 0.038167,
+    "brawler_id": "16000042"
   },
   {
     "brawler_name": "MR. P",
@@ -288,22 +330,22 @@
     "brawler_id": "16000031"
   },
   {
-    "brawler_name": "BROCK",
-    "win_rate": 0.565833,
-    "pick_rate": 0.0375,
-    "brawler_id": "16000003"
-  },
-  {
     "brawler_name": "FINX",
     "win_rate": 0.565,
     "pick_rate": 0.004,
     "brawler_id": "16000092"
   },
   {
-    "brawler_name": "NANI",
-    "win_rate": 0.563333,
-    "pick_rate": 0.011444,
-    "brawler_id": "16000036"
+    "brawler_name": "LEON",
+    "win_rate": 0.564,
+    "pick_rate": 0.0237,
+    "brawler_id": "16000023"
+  },
+  {
+    "brawler_name": "RICO",
+    "win_rate": 0.563077,
+    "pick_rate": 0.046231,
+    "brawler_id": "16000004"
   },
   {
     "brawler_name": "CHARLIE",
@@ -312,46 +354,27 @@
     "brawler_id": "16000074"
   },
   {
-    "brawler_name": "EDGAR",
-    "win_rate": 0.5604,
-    "pick_rate": 0.08152,
-    "brawler_id": "16000043"
-  },
-  {
-    "brawler_name": "BYRON",
-    "win_rate": 0.56,
-    "pick_rate": 0.035,
-    "brawler_id": "16000042"
-  },
-  {
-    "brawler_name": "RICO",
-    "win_rate": 0.56,
-    "pick_rate": 0.045667,
-    "brawler_id": "16000004"
-  },
-  {
-    "brawler_name": "SHADE",
-    "win_rate": 0.559167,
-    "pick_rate": 0.009667,
-    "brawler_id": "16000086"
-  },
-  {
-    "brawler_name": "LEON",
-    "win_rate": 0.5575,
-    "pick_rate": 0.02275,
-    "brawler_id": "16000023"
-  },
-  {
-    "brawler_name": "FRANK",
-    "win_rate": 0.555714,
-    "pick_rate": 0.014429,
-    "brawler_id": "16000020"
-  },
-  {
     "brawler_name": "JUJU",
-    "win_rate": 0.552727,
-    "pick_rate": 0.004727,
+    "win_rate": 0.560833,
+    "pick_rate": 0.00775,
     "brawler_id": "16000087"
+  },
+  {
+    "brawler_name": "TICK",
+    "win_rate": 0.559375,
+    "pick_rate": 0.032,
+    "brawler_id": "16000022"
+  },
+  {
+    "brawler_name": "JESSIE",
+    "win_rate": 0.556,
+    "pick_rate": 0.0298,
+    "brawler_id": "16000007"
+  },
+  {
+    "brawler_name": "Wendy",
+    "win_rate": 0.55597,
+    "pick_rate": 0.096636
   },
   {
     "brawler_name": "LUMI",
@@ -360,16 +383,10 @@
     "brawler_id": "16000091"
   },
   {
-    "brawler_name": "JESSIE",
-    "win_rate": 0.552222,
-    "pick_rate": 0.027778,
-    "brawler_id": "16000007"
-  },
-  {
-    "brawler_name": "LARRY & LAWRIE",
+    "brawler_name": "CLANCY",
     "win_rate": 0.55,
-    "pick_rate": 0.003857,
-    "brawler_id": "16000077"
+    "pick_rate": 0.005692,
+    "brawler_id": "16000083"
   },
   {
     "brawler_name": "TRUNK",
@@ -378,10 +395,21 @@
     "brawler_id": "16000096"
   },
   {
+    "brawler_name": "LARRY & LAWRIE",
+    "win_rate": 0.55,
+    "pick_rate": 0.003857,
+    "brawler_id": "16000077"
+  },
+  {
     "brawler_name": "GROM",
     "win_rate": 0.548889,
     "pick_rate": 0.012333,
     "brawler_id": "16000048"
+  },
+  {
+    "brawler_name": "Mr. P",
+    "win_rate": 0.547191,
+    "pick_rate": 0.037021
   },
   {
     "brawler_name": "BERRY",
@@ -396,10 +424,21 @@
     "brawler_id": "16000016"
   },
   {
-    "brawler_name": "CLANCY",
-    "win_rate": 0.540833,
-    "pick_rate": 0.005167,
-    "brawler_id": "16000083"
+    "brawler_name": "POCO",
+    "win_rate": 0.543333,
+    "pick_rate": 0.014667,
+    "brawler_id": "16000013"
+  },
+  {
+    "brawler_name": "Bolt",
+    "win_rate": 0.542974,
+    "pick_rate": 0.028158
+  },
+  {
+    "brawler_name": "MORTIS",
+    "win_rate": 0.541818,
+    "pick_rate": 0.054955,
+    "brawler_id": "16000011"
   },
   {
     "brawler_name": "HANK",
@@ -408,70 +447,27 @@
     "brawler_id": "16000069"
   },
   {
-    "brawler_name": "TICK",
-    "win_rate": 0.539091,
-    "pick_rate": 0.030455,
-    "brawler_id": "16000022"
-  },
-  {
-    "brawler_name": "KAZE",
-    "win_rate": 0.53875,
-    "pick_rate": 0.0165,
-    "brawler_id": "16000094"
-  },
-  {
-    "brawler_name": "Doug",
-    "win_rate": 0.537975,
-    "pick_rate": 0.044025
-  },
-  {
-    "brawler_name": "Mr. P",
-    "win_rate": 0.536973,
-    "pick_rate": 0.040027
-  },
-  {
-    "brawler_name": "MORTIS",
-    "win_rate": 0.5365,
-    "pick_rate": 0.05455,
-    "brawler_id": "16000011"
-  },
-  {
     "brawler_name": "SIRIUS",
     "win_rate": 0.536,
     "pick_rate": 0.0082,
     "brawler_id": "16000102"
   },
   {
-    "brawler_name": "Buster",
-    "win_rate": 0.533641,
-    "pick_rate": 0.030308
+    "brawler_name": "MANDY",
+    "win_rate": 0.532308,
+    "pick_rate": 0.039769,
+    "brawler_id": "16000065"
   },
   {
-    "brawler_name": "Sam",
-    "win_rate": 0.529233,
-    "pick_rate": 0.0051
+    "brawler_name": "Ash",
+    "win_rate": 0.529872,
+    "pick_rate": 0.053489
   },
   {
     "brawler_name": "GLOWY",
     "win_rate": 0.529,
     "pick_rate": 0.0019,
     "brawler_id": "16000101"
-  },
-  {
-    "brawler_name": "Eve",
-    "win_rate": 0.528,
-    "pick_rate": 0.024429
-  },
-  {
-    "brawler_name": "MANDY",
-    "win_rate": 0.5275,
-    "pick_rate": 0.038083,
-    "brawler_id": "16000065"
-  },
-  {
-    "brawler_name": "Jacky",
-    "win_rate": 0.527,
-    "pick_rate": 0.05231
   },
   {
     "brawler_name": "CARL",
@@ -492,39 +488,40 @@
     "brawler_id": "16000027"
   },
   {
-    "brawler_name": "Carl",
-    "win_rate": 0.524195,
-    "pick_rate": 0.085829
+    "brawler_name": "Amber",
+    "win_rate": 0.523596,
+    "pick_rate": 0.106596
   },
   {
     "brawler_name": "Bibi",
-    "win_rate": 0.523813,
-    "pick_rate": 0.081781
-  },
-  {
-    "brawler_name": "Ash",
-    "win_rate": 0.520531,
-    "pick_rate": 0.016625
-  },
-  {
-    "brawler_name": "Frank",
-    "win_rate": 0.51727,
-    "pick_rate": 0.084216
-  },
-  {
-    "brawler_name": "R-T",
-    "win_rate": 0.513857,
-    "pick_rate": 0.023114
+    "win_rate": 0.521064,
+    "pick_rate": 0.073362
   },
   {
     "brawler_name": "Rosa",
-    "win_rate": 0.50925,
-    "pick_rate": 0.013938
+    "win_rate": 0.51283,
+    "pick_rate": 0.014191
   },
   {
-    "brawler_name": "Otis",
-    "win_rate": 0.508342,
-    "pick_rate": 0.044368
+    "brawler_name": "Ollie",
+    "win_rate": 0.511795,
+    "pick_rate": 0.011159
+  },
+  {
+    "brawler_name": "CHUCK",
+    "win_rate": 0.510667,
+    "pick_rate": 0.040467,
+    "brawler_id": "16000073"
+  },
+  {
+    "brawler_name": "Shade",
+    "win_rate": 0.508457,
+    "pick_rate": 0.09537
+  },
+  {
+    "brawler_name": "Carl",
+    "win_rate": 0.507447,
+    "pick_rate": 0.071894
   },
   {
     "brawler_name": "JAE-YONG",
@@ -533,35 +530,25 @@
     "brawler_id": "16000093"
   },
   {
+    "brawler_name": "SQUEAK",
+    "win_rate": 0.505,
+    "pick_rate": 0.015,
+    "brawler_id": "16000047"
+  },
+  {
+    "brawler_name": "Edgar",
+    "win_rate": 0.504979,
+    "pick_rate": 0.167234
+  },
+  {
+    "brawler_name": "Doug",
+    "win_rate": 0.504894,
+    "pick_rate": 0.029064
+  },
+  {
     "brawler_name": "Bo",
-    "win_rate": 0.506868,
-    "pick_rate": 0.138605
-  },
-  {
-    "brawler_name": "Meg",
-    "win_rate": 0.504897,
-    "pick_rate": 0.019795
-  },
-  {
-    "brawler_name": "Bull",
-    "win_rate": 0.503657,
-    "pick_rate": 0.055714
-  },
-  {
-    "brawler_name": "Charlie",
-    "win_rate": 0.503432,
-    "pick_rate": 0.021865
-  },
-  {
-    "brawler_name": "Nita",
-    "win_rate": 0.502313,
-    "pick_rate": 0.064031
-  },
-  {
-    "brawler_name": "MEG",
-    "win_rate": 0.502,
-    "pick_rate": 0.0044,
-    "brawler_id": "16000052"
+    "win_rate": 0.50434,
+    "pick_rate": 0.131681
   },
   {
     "brawler_name": "ALLI",
@@ -570,24 +557,30 @@
     "brawler_id": "16000095"
   },
   {
+    "brawler_name": "MEG",
+    "win_rate": 0.502,
+    "pick_rate": 0.0044,
+    "brawler_id": "16000052"
+  },
+  {
+    "brawler_name": "Starr Nova",
+    "win_rate": 0.501395,
+    "pick_rate": 0.059
+  },
+  {
+    "brawler_name": "Gus",
+    "win_rate": 0.501,
+    "pick_rate": 0.168191
+  },
+  {
     "brawler_name": "Maisie",
-    "win_rate": 0.4999,
-    "pick_rate": 0.0255
+    "win_rate": 0.500064,
+    "pick_rate": 0.033426
   },
   {
-    "brawler_name": "Emz",
-    "win_rate": 0.499471,
-    "pick_rate": 0.134118
-  },
-  {
-    "brawler_name": "Juju",
-    "win_rate": 0.499,
-    "pick_rate": 0.031156
-  },
-  {
-    "brawler_name": "Clancy",
-    "win_rate": 0.498281,
-    "pick_rate": 0.020531
+    "brawler_name": "Bull",
+    "win_rate": 0.498064,
+    "pick_rate": 0.063383
   },
   {
     "brawler_name": "MAX",
@@ -602,75 +595,59 @@
     "brawler_id": "16000080"
   },
   {
+    "brawler_name": "Nita",
+    "win_rate": 0.496979,
+    "pick_rate": 0.044106
+  },
+  {
     "brawler_name": "Tara",
-    "win_rate": 0.497048,
-    "pick_rate": 0.078048
+    "win_rate": 0.494596,
+    "pick_rate": 0.063787
   },
   {
-    "brawler_name": "Crow",
-    "win_rate": 0.496625,
-    "pick_rate": 0.147156
+    "brawler_name": "Emz",
+    "win_rate": 0.493106,
+    "pick_rate": 0.136319
   },
   {
-    "brawler_name": "CHUCK",
-    "win_rate": 0.495385,
-    "pick_rate": 0.026308,
-    "brawler_id": "16000073"
+    "brawler_name": "R-T",
+    "win_rate": 0.49266,
+    "pick_rate": 0.019234
   },
   {
-    "brawler_name": "Cordelius",
-    "win_rate": 0.494846,
-    "pick_rate": 0.112615
+    "brawler_name": "Surge",
+    "win_rate": 0.492596,
+    "pick_rate": 0.160532
   },
   {
-    "brawler_name": "Darryl",
-    "win_rate": 0.494488,
-    "pick_rate": 0.053465
+    "brawler_name": "Eve",
+    "win_rate": 0.492362,
+    "pick_rate": 0.022596
   },
   {
-    "brawler_name": "Griff",
-    "win_rate": 0.4942,
-    "pick_rate": 0.131114
+    "brawler_name": "Meg",
+    "win_rate": 0.49166,
+    "pick_rate": 0.050319
   },
   {
-    "brawler_name": "Pam",
-    "win_rate": 0.494027,
-    "pick_rate": 0.009595
-  },
-  {
-    "brawler_name": "Jessie",
-    "win_rate": 0.493486,
-    "pick_rate": 0.075543
+    "brawler_name": "Buster",
+    "win_rate": 0.491383,
+    "pick_rate": 0.016787
   },
   {
     "brawler_name": "Pearl",
-    "win_rate": 0.493366,
-    "pick_rate": 0.016463
+    "win_rate": 0.490766,
+    "pick_rate": 0.080319
   },
   {
-    "brawler_name": "Finx",
-    "win_rate": 0.491816,
-    "pick_rate": 0.019368
+    "brawler_name": "Charlie",
+    "win_rate": 0.490681,
+    "pick_rate": 0.016234
   },
   {
-    "brawler_name": "Lily",
-    "win_rate": 0.491049,
-    "pick_rate": 0.086878
-  },
-  {
-    "brawler_name": "Sandy",
-    "win_rate": 0.4906,
-    "pick_rate": 0.045125
-  },
-  {
-    "brawler_name": "Mico",
-    "win_rate": 0.490576,
-    "pick_rate": 0.052667
-  },
-  {
-    "brawler_name": "Janet",
-    "win_rate": 0.490243,
-    "pick_rate": 0.021054
+    "brawler_name": "8-Bit",
+    "win_rate": 0.490489,
+    "pick_rate": 0.073596
   },
   {
     "brawler_name": "SPIKE",
@@ -679,14 +656,9 @@
     "brawler_id": "16000005"
   },
   {
-    "brawler_name": "Poco",
-    "win_rate": 0.4886,
-    "pick_rate": 0.03985
-  },
-  {
-    "brawler_name": "Spike",
-    "win_rate": 0.487209,
-    "pick_rate": 0.174442
+    "brawler_name": "Kenji",
+    "win_rate": 0.489957,
+    "pick_rate": 0.05217
   },
   {
     "brawler_name": "SHELLY",
@@ -695,65 +667,85 @@
     "brawler_id": "16000000"
   },
   {
-    "brawler_name": "Draco",
-    "win_rate": 0.485649,
-    "pick_rate": 0.032324
+    "brawler_name": "Griff",
+    "win_rate": 0.486468,
+    "pick_rate": 0.21883
   },
   {
-    "brawler_name": "Surge",
-    "win_rate": 0.485312,
-    "pick_rate": 0.1155
+    "brawler_name": "Lou",
+    "win_rate": 0.486404,
+    "pick_rate": 0.041936
   },
   {
-    "brawler_name": "Moe",
-    "win_rate": 0.484415,
-    "pick_rate": 0.015707
+    "brawler_name": "Vince",
+    "win_rate": 0.485615,
+    "pick_rate": 0.023885
   },
   {
-    "brawler_name": "Penny",
-    "win_rate": 0.484372,
-    "pick_rate": 0.072674
+    "brawler_name": "Juju",
+    "win_rate": 0.485522,
+    "pick_rate": 0.019739
+  },
+  {
+    "brawler_name": "El Primo",
+    "win_rate": 0.485191,
+    "pick_rate": 0.061745
+  },
+  {
+    "brawler_name": "Mina",
+    "win_rate": 0.484976,
+    "pick_rate": 0.070048
+  },
+  {
+    "brawler_name": "Janet",
+    "win_rate": 0.484894,
+    "pick_rate": 0.015447
   },
   {
     "brawler_name": "Hank",
-    "win_rate": 0.484179,
-    "pick_rate": 0.025256
+    "win_rate": 0.484467,
+    "pick_rate": 0.011956
   },
   {
-    "brawler_name": "Kenji",
-    "win_rate": 0.482282,
-    "pick_rate": 0.090744
+    "brawler_name": "Clancy",
+    "win_rate": 0.484128,
+    "pick_rate": 0.017766
   },
   {
-    "brawler_name": "8-Bit",
-    "win_rate": 0.482079,
-    "pick_rate": 0.024053
+    "brawler_name": "PIPER",
+    "win_rate": 0.484,
+    "pick_rate": 0.053267,
+    "brawler_id": "16000015"
   },
   {
-    "brawler_name": "SQUEAK",
-    "win_rate": 0.482,
-    "pick_rate": 0.0128,
-    "brawler_id": "16000047"
+    "brawler_name": "Melodie",
+    "win_rate": 0.483064,
+    "pick_rate": 0.043234
   },
   {
-    "brawler_name": "Edgar",
-    "win_rate": 0.480474,
-    "pick_rate": 0.164053
+    "brawler_name": "Jessie",
+    "win_rate": 0.482362,
+    "pick_rate": 0.040681
   },
   {
-    "brawler_name": "Grom",
-    "win_rate": 0.480286,
-    "pick_rate": 0.069971
+    "brawler_name": "Spike",
+    "win_rate": 0.481979,
+    "pick_rate": 0.091553
   },
   {
-    "brawler_name": "Gale",
-    "win_rate": 0.480025,
-    "pick_rate": 0.066575
+    "brawler_name": "Trunk",
+    "win_rate": 0.481714,
+    "pick_rate": 0.020619
   },
   {
-    "brawler_name": "Fang",
-    "win_rate": 0.479225,
-    "pick_rate": 0.1065
+    "brawler_name": "Damian",
+    "win_rate": 0.481368,
+    "pick_rate": 0.021474
+  },
+  {
+    "brawler_name": "Rico",
+    "win_rate": 0.47966,
+    "pick_rate": 0.218936
   },
   {
     "brawler_name": "ANGELO",
@@ -762,9 +754,9 @@
     "brawler_id": "16000079"
   },
   {
-    "brawler_name": "Chester",
-    "win_rate": 0.477865,
-    "pick_rate": 0.074459
+    "brawler_name": "Otis",
+    "win_rate": 0.478404,
+    "pick_rate": 0.053681
   },
   {
     "brawler_name": "GALE",
@@ -774,29 +766,69 @@
   },
   {
     "brawler_name": "Bonnie",
-    "win_rate": 0.477412,
-    "pick_rate": 0.021706
+    "win_rate": 0.476674,
+    "pick_rate": 0.011022
   },
   {
-    "brawler_name": "PIPER",
-    "win_rate": 0.476429,
-    "pick_rate": 0.051357,
-    "brawler_id": "16000015"
-  },
-  {
-    "brawler_name": "El Primo",
-    "win_rate": 0.475333,
-    "pick_rate": 0.053528
-  },
-  {
-    "brawler_name": "Tick",
-    "win_rate": 0.472788,
-    "pick_rate": 0.096788
+    "brawler_name": "Sam",
+    "win_rate": 0.476556,
+    "pick_rate": 0.002889
   },
   {
     "brawler_name": "Stu",
-    "win_rate": 0.471,
-    "pick_rate": 0.06859
+    "win_rate": 0.475277,
+    "pick_rate": 0.12083
+  },
+  {
+    "brawler_name": "Jacky",
+    "win_rate": 0.474844,
+    "pick_rate": 0.028178
+  },
+  {
+    "brawler_name": "Chester",
+    "win_rate": 0.474638,
+    "pick_rate": 0.079021
+  },
+  {
+    "brawler_name": "Nori",
+    "win_rate": 0.473611,
+    "pick_rate": 0.129056
+  },
+  {
+    "brawler_name": "Gale",
+    "win_rate": 0.47283,
+    "pick_rate": 0.043362
+  },
+  {
+    "brawler_name": "Darryl",
+    "win_rate": 0.472787,
+    "pick_rate": 0.029702
+  },
+  {
+    "brawler_name": "Sandy",
+    "win_rate": 0.472319,
+    "pick_rate": 0.01817
+  },
+  {
+    "brawler_name": "Frank",
+    "win_rate": 0.472234,
+    "pick_rate": 0.043468
+  },
+  {
+    "brawler_name": "GRAY",
+    "win_rate": 0.471818,
+    "pick_rate": 0.009545,
+    "brawler_id": "16000064"
+  },
+  {
+    "brawler_name": "Bea",
+    "win_rate": 0.470596,
+    "pick_rate": 0.029106
+  },
+  {
+    "brawler_name": "Pam",
+    "win_rate": 0.470596,
+    "pick_rate": 0.004638
   },
   {
     "brawler_name": "AMBER",
@@ -805,60 +837,89 @@
     "brawler_id": "16000040"
   },
   {
-    "brawler_name": "POCO",
-    "win_rate": 0.47,
-    "pick_rate": 0.0085,
-    "brawler_id": "16000013"
+    "brawler_name": "Sirius",
+    "win_rate": 0.469474,
+    "pick_rate": 0.048105
   },
   {
-    "brawler_name": "Lola",
-    "win_rate": 0.469412,
-    "pick_rate": 0.007382
+    "brawler_name": "Finx",
+    "win_rate": 0.469209,
+    "pick_rate": 0.010884
   },
   {
-    "brawler_name": "Ruffs",
-    "win_rate": 0.469205,
-    "pick_rate": 0.018667
+    "brawler_name": "Mico",
+    "win_rate": 0.468979,
+    "pick_rate": 0.046213
   },
   {
-    "brawler_name": "Leon",
-    "win_rate": 0.466639,
-    "pick_rate": 0.092111
+    "brawler_name": "Draco",
+    "win_rate": 0.468936,
+    "pick_rate": 0.011255
   },
   {
-    "brawler_name": "Najia",
-    "win_rate": 0.466389,
-    "pick_rate": 0.015611
+    "brawler_name": "Penny",
+    "win_rate": 0.468085,
+    "pick_rate": 0.055213
   },
   {
-    "brawler_name": "Buzz",
-    "win_rate": 0.466119,
-    "pick_rate": 0.067048
-  },
-  {
-    "brawler_name": "Bea",
-    "win_rate": 0.465902,
-    "pick_rate": 0.059293
-  },
-  {
-    "brawler_name": "Larry & Lawrie",
-    "win_rate": 0.464243,
-    "pick_rate": 0.027892
-  },
-  {
-    "brawler_name": "Gus",
-    "win_rate": 0.463375,
-    "pick_rate": 0.0819
-  },
-  {
-    "brawler_name": "Amber",
-    "win_rate": 0.4597,
-    "pick_rate": 0.052175
+    "brawler_name": "Fang",
+    "win_rate": 0.468,
+    "pick_rate": 0.05917
   },
   {
     "brawler_name": "Mortis",
-    "win_rate": 0.459458,
-    "pick_rate": 0.114333
+    "win_rate": 0.467638,
+    "pick_rate": 0.13066
+  },
+  {
+    "brawler_name": "Max",
+    "win_rate": 0.466468,
+    "pick_rate": 0.099723
+  },
+  {
+    "brawler_name": "Larry & Lawrie",
+    "win_rate": 0.464356,
+    "pick_rate": 0.018289
+  },
+  {
+    "brawler_name": "Moe",
+    "win_rate": 0.463872,
+    "pick_rate": 0.018957
+  },
+  {
+    "brawler_name": "Cordelius",
+    "win_rate": 0.462787,
+    "pick_rate": 0.055213
+  },
+  {
+    "brawler_name": "Colette",
+    "win_rate": 0.462596,
+    "pick_rate": 0.141851
+  },
+  {
+    "brawler_name": "Lily",
+    "win_rate": 0.461511,
+    "pick_rate": 0.035957
+  },
+  {
+    "brawler_name": "Buzz",
+    "win_rate": 0.459426,
+    "pick_rate": 0.050532
+  },
+  {
+    "brawler_name": "Gigi",
+    "win_rate": 0.459342,
+    "pick_rate": 0.025368
+  },
+  {
+    "brawler_name": "Brock",
+    "win_rate": 0.45934,
+    "pick_rate": 0.240149
+  },
+  {
+    "brawler_name": "Glowy",
+    "win_rate": 0.458405,
+    "pick_rate": 0.007486
   },
   {
     "brawler_name": "MELODIE",
@@ -873,30 +934,35 @@
     "brawler_id": "16000061"
   },
   {
-    "brawler_name": "Melodie",
-    "win_rate": 0.456871,
-    "pick_rate": 0.029871
-  },
-  {
-    "brawler_name": "Shelly",
-    "win_rate": 0.456868,
-    "pick_rate": 0.062895
-  },
-  {
     "brawler_name": "BELLE",
     "win_rate": 0.456667,
     "pick_rate": 0.0065,
     "brawler_id": "16000046"
   },
   {
-    "brawler_name": "Shade",
-    "win_rate": 0.456516,
-    "pick_rate": 0.040355
+    "brawler_name": "Shelly",
+    "win_rate": 0.456574,
+    "pick_rate": 0.038979
   },
   {
-    "brawler_name": "Lou",
-    "win_rate": 0.455667,
-    "pick_rate": 0.023256
+    "brawler_name": "Poco",
+    "win_rate": 0.455617,
+    "pick_rate": 0.027489
+  },
+  {
+    "brawler_name": "Leon",
+    "win_rate": 0.455511,
+    "pick_rate": 0.055298
+  },
+  {
+    "brawler_name": "Gray",
+    "win_rate": 0.453787,
+    "pick_rate": 0.056447
+  },
+  {
+    "brawler_name": "Lola",
+    "win_rate": 0.45337,
+    "pick_rate": 0.00663
   },
   {
     "brawler_name": "MOE",
@@ -905,19 +971,9 @@
     "brawler_id": "16000084"
   },
   {
-    "brawler_name": "Max",
-    "win_rate": 0.45195,
-    "pick_rate": 0.02575
-  },
-  {
-    "brawler_name": "Rico",
-    "win_rate": 0.451875,
-    "pick_rate": 0.153
-  },
-  {
-    "brawler_name": "Willow",
-    "win_rate": 0.450421,
-    "pick_rate": 0.016
+    "brawler_name": "Ruffs",
+    "win_rate": 0.451319,
+    "pick_rate": 0.026936
   },
   {
     "brawler_name": "EL PRIMO",
@@ -926,95 +982,140 @@
     "brawler_id": "16000010"
   },
   {
-    "brawler_name": "GRAY",
-    "win_rate": 0.45,
-    "pick_rate": 0.006444,
-    "brawler_id": "16000064"
+    "brawler_name": "Crow",
+    "win_rate": 0.448851,
+    "pick_rate": 0.08266
   },
   {
-    "brawler_name": "Angelo",
-    "win_rate": 0.449909,
-    "pick_rate": 0.053212
+    "brawler_name": "Tick",
+    "win_rate": 0.448596,
+    "pick_rate": 0.058404
   },
   {
-    "brawler_name": "Squeak",
-    "win_rate": 0.446821,
-    "pick_rate": 0.102462
+    "brawler_name": "Meeple",
+    "win_rate": 0.445,
+    "pick_rate": 0.066696
   },
   {
-    "brawler_name": "Belle",
-    "win_rate": 0.446281,
-    "pick_rate": 0.039094
-  },
-  {
-    "brawler_name": "Gray",
-    "win_rate": 0.445686,
-    "pick_rate": 0.041914
-  },
-  {
-    "brawler_name": "Kit",
-    "win_rate": 0.442667,
-    "pick_rate": 0.055667
-  },
-  {
-    "brawler_name": "Byron",
-    "win_rate": 0.438229,
-    "pick_rate": 0.071343
-  },
-  {
-    "brawler_name": "Berry",
-    "win_rate": 0.437889,
-    "pick_rate": 0.056389
-  },
-  {
-    "brawler_name": "Colette",
-    "win_rate": 0.434687,
-    "pick_rate": 0.046344
-  },
-  {
-    "brawler_name": "Dynamike",
-    "win_rate": 0.434636,
-    "pick_rate": 0.113606
-  },
-  {
-    "brawler_name": "Barley",
-    "win_rate": 0.433825,
-    "pick_rate": 0.041625
-  },
-  {
-    "brawler_name": "Chuck",
-    "win_rate": 0.433194,
-    "pick_rate": 0.017968
+    "brawler_name": "Pierce",
+    "win_rate": 0.443711,
+    "pick_rate": 0.123053
   },
   {
     "brawler_name": "Colt",
-    "win_rate": 0.431333,
-    "pick_rate": 0.108519
+    "win_rate": 0.443,
+    "pick_rate": 0.140447
   },
   {
-    "brawler_name": "Brock",
-    "win_rate": 0.429906,
-    "pick_rate": 0.111688
+    "brawler_name": "Alli",
+    "win_rate": 0.441349,
+    "pick_rate": 0.024395
   },
   {
-    "brawler_name": "Gene",
-    "win_rate": 0.424933,
-    "pick_rate": 0.0499
+    "brawler_name": "Kaze",
+    "win_rate": 0.441326,
+    "pick_rate": 0.057581
+  },
+  {
+    "brawler_name": "Belle",
+    "win_rate": 0.440617,
+    "pick_rate": 0.038298
+  },
+  {
+    "brawler_name": "Chuck",
+    "win_rate": 0.439681,
+    "pick_rate": 0.026511
+  },
+  {
+    "brawler_name": "Najia",
+    "win_rate": 0.437514,
+    "pick_rate": 0.052135
+  },
+  {
+    "brawler_name": "Grom",
+    "win_rate": 0.435957,
+    "pick_rate": 0.027511
+  },
+  {
+    "brawler_name": "Squeak",
+    "win_rate": 0.434021,
+    "pick_rate": 0.06134
   },
   {
     "brawler_name": "Sprout",
-    "win_rate": 0.413353,
-    "pick_rate": 0.024353
+    "win_rate": 0.429565,
+    "pick_rate": 0.029652
   },
   {
-    "brawler_name": "Nani",
-    "win_rate": 0.394371,
-    "pick_rate": 0.037229
+    "brawler_name": "Lumi",
+    "win_rate": 0.429349,
+    "pick_rate": 0.048372
+  },
+  {
+    "brawler_name": "Byron",
+    "win_rate": 0.422915,
+    "pick_rate": 0.092979
+  },
+  {
+    "brawler_name": "Barley",
+    "win_rate": 0.422674,
+    "pick_rate": 0.02513
+  },
+  {
+    "brawler_name": "Willow",
+    "win_rate": 0.420065,
+    "pick_rate": 0.028565
+  },
+  {
+    "brawler_name": "Kit",
+    "win_rate": 0.418489,
+    "pick_rate": 0.028553
+  },
+  {
+    "brawler_name": "Angelo",
+    "win_rate": 0.418044,
+    "pick_rate": 0.041
+  },
+  {
+    "brawler_name": "Berry",
+    "win_rate": 0.417681,
+    "pick_rate": 0.031043
+  },
+  {
+    "brawler_name": "Dynamike",
+    "win_rate": 0.417255,
+    "pick_rate": 0.059532
+  },
+  {
+    "brawler_name": "Piper",
+    "win_rate": 0.410957,
+    "pick_rate": 0.110787
   },
   {
     "brawler_name": "Mandy",
-    "win_rate": 0.393219,
-    "pick_rate": 0.065313
+    "win_rate": 0.410085,
+    "pick_rate": 0.065128
+  },
+  {
+    "brawler_name": "Ziggy",
+    "win_rate": 0.409946,
+    "pick_rate": 0.005784
+  },
+  {
+    "brawler_name": "Jae-Yong",
+    "win_rate": 0.409674,
+    "pick_rate": 0.008791
+  },
+  {
+    "brawler_name": "GENE",
+    "win_rate": 0.396667,
+    "pick_rate": 0.002933,
+    "brawler_id": "16000021"
+  },
+  {
+    "brawler_name": "Cosmo",
+    "win_rate": 0.3933,
+    "pick_rate": 0.006467
   },
   {
     "brawler_name": "SPROUT",
@@ -1023,21 +1124,10 @@
     "brawler_id": "16000037"
   },
   {
-    "brawler_name": "Piper",
-    "win_rate": 0.390367,
-    "pick_rate": 0.059967
-  },
-  {
     "brawler_name": "SANDY",
     "win_rate": 0.385,
     "pick_rate": 0.00225,
     "brawler_id": "16000028"
-  },
-  {
-    "brawler_name": "GENE",
-    "win_rate": 0.381429,
-    "pick_rate": 0.0025,
-    "brawler_id": "16000021"
   },
   {
     "brawler_name": "JANET",
@@ -1050,6 +1140,16 @@
     "win_rate": 0.38,
     "pick_rate": 0.0055,
     "brawler_id": "16000049"
+  },
+  {
+    "brawler_name": "Nani",
+    "win_rate": 0.377128,
+    "pick_rate": 0.03434
+  },
+  {
+    "brawler_name": "Gene",
+    "win_rate": 0.376304,
+    "pick_rate": 0.049674
   },
   {
     "brawler_name": "BUSTER",

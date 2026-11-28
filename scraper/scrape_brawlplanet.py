@@ -40,11 +40,9 @@ OUTPUT_DIR = SCRIPT_DIR / ".." / "backend" / "apps" / "core" / "management" / "c
 MAPS_OUTPUT = OUTPUT_DIR / "maps_tiered_stats_planet.json"
 GLOBAL_OUTPUT = OUTPUT_DIR / "brawlers_global_stats_planet.json"
 
-# Custom/Fictional brawlers that should not be included in the dataset
+# Temporary/non-permanent event brawlers to ignore
 BRAWLERS_TO_IGNORE = {
-    "buzz lightyear", "meeple", "ollie", "lumi", "jae-yong", "kaze",
-    "alli", "trunk", "mina", "ziggy", "pierce", "gigi", "glowy", "sirius",
-    "damian", "starr nova", "bolt"
+    "buzz lightyear",
 }
 
 

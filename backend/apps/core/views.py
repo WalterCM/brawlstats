@@ -229,7 +229,7 @@ class SiteAdminOverviewView(views.APIView):
         })
 
 
-class SiteAdminMetaSyncMockView(views.APIView):
+class SiteAdminMetaSyncView(views.APIView):
     permission_classes = [IsSupabaseAuthenticated]
 
     def post(self, request):
@@ -239,13 +239,53 @@ class SiteAdminMetaSyncMockView(views.APIView):
                 status=status.HTTP_403_FORBIDDEN,
             )
 
+        import os
+        import requests
         from django.utils import timezone
-        from apps.brawlers.models import MetaBrawlerStats, MetaMapStats
+
+        gh_token = os.getenv('GITHUB_ACTIONS_TOKEN', '').strip()
+        gh_repo = os.getenv('GITHUB_REPO', 'WalterCM/brawlstats').strip()
+        workflow_file = os.getenv('GITHUB_META_WORKFLOW', 'sync_meta.yml').strip()
+
+        if not gh_token:
+            return response.Response(
+                {
+                    'error': (
+                        'GITHUB_ACTIONS_TOKEN no está configurado en Vercel. '
+                        'Agrégale un token fino con permiso Actions (Read & Write) o ejecuta '
+                        'el workflow "Sync Metagame Stats" manualmente desde GitHub Actions.'
+                    ),
+                    'actions_url': f'https://github.com/{gh_repo}/actions/workflows/{workflow_file}',
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        dispatch_url = f'https://api.github.com/repos/{gh_repo}/actions/workflows/{workflow_file}/dispatches'
+        try:
+            res = requests.post(
+                dispatch_url,
+                headers={
+                    'Authorization': f'Bearer {gh_token}',
+                    'Accept': 'application/vnd.github+json',
+                },
+                json={'ref': 'master'},
+                timeout=8,
+            )
+        except requests.RequestException as exc:
+            return response.Response(
+                {'error': f'Error conectando con GitHub Actions: {exc}'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
+
+        if res.status_code not in (200, 201, 204):
+            return response.Response(
+                {'error': f'GitHub API devolvió {res.status_code}: {res.text[:200]}'},
+                status=status.HTTP_502_BAD_GATEWAY,
+            )
 
         return response.Response({
-            'status': 'mock',
-            'message': 'Simulación completada. En el Paso 2 se conectará con el actualizador real de metagame.',
+            'status': 'dispatched',
+            'message': 'Actualización de Metagame iniciada en GitHub Actions. Estará lista en ~30-60s.',
             'synced_at': timezone.now().isoformat(),
-            'meta_brawler_stats_count': MetaBrawlerStats.objects.count(),
-            'meta_map_stats_count': MetaMapStats.objects.count(),
+            'actions_url': f'https://github.com/{gh_repo}/actions/workflows/{workflow_file}',
         })

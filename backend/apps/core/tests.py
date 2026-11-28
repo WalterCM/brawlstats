@@ -69,6 +69,16 @@ class AuthAndPlayerLinkTests(TestCase):
         self.assertIn('users_count', overview_res.json())
         self.assertIn('clubs', overview_res.json())
 
-        sync_res = self.client.post('/api/site-admin/sync-meta/')
-        self.assertEqual(sync_res.status_code, 200)
-        self.assertEqual(sync_res.json()['status'], 'mock')
+        with self.settings():
+            import os
+            from unittest.mock import patch
+
+            with patch.dict(os.environ, {'GITHUB_ACTIONS_TOKEN': ''}):
+                missing_res = self.client.post('/api/site-admin/sync-meta/')
+                self.assertEqual(missing_res.status_code, 400)
+
+            with patch.dict(os.environ, {'GITHUB_ACTIONS_TOKEN': 'fake-gh-pat'}), patch('requests.post') as mock_post:
+                mock_post.return_value.status_code = 204
+                sync_res = self.client.post('/api/site-admin/sync-meta/')
+                self.assertEqual(sync_res.status_code, 200)
+                self.assertEqual(sync_res.json()['status'], 'dispatched')

@@ -1,0 +1,37 @@
+name: Sync Metagame Stats
+
+on:
+  schedule:
+    - cron: '0 6 * * 1,4'
+  workflow_dispatch:
+
+jobs:
+  sync-meta:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: backend/requirements.txt
+
+      - name: Install dependencies
+        run: |
+          pip install -r backend/requirements.txt
+          pip install curl-cffi
+
+      - name: Seed catalog, scrape BrawlPlanet Ranked meta, and sync to DB
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          SECRET_KEY: github-actions-cli-secret
+          DEBUG: 'False'
+        run: |
+          python backend/manage.py seed_catalog
+          python scraper/scrape_brawlplanet.py
+          python scraper/merge_sources.py
+          python backend/manage.py sync_meta_stats

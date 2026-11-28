@@ -5,7 +5,7 @@ from apps.core.views import (
     MapViewSet,
     PlayerDetailView,
     PlayerMeView,
-    SiteAdminMetaSyncMockView,
+    SiteAdminMetaSyncView,
     SiteAdminOverviewView,
     UserLoginView,
     UserRegisterView,
@@ -21,6 +21,6 @@ urlpatterns = [
     path('players/me/', PlayerMeView.as_view(), name='player-me'),
     path('players/<str:pk>/', PlayerDetailView.as_view(), name='player-detail'),
     path('site-admin/overview/', SiteAdminOverviewView.as_view(), name='site-admin-overview'),
-    path('site-admin/sync-meta/', SiteAdminMetaSyncMockView.as_view(), name='site-admin-sync-meta'),
+    path('site-admin/sync-meta/', SiteAdminMetaSyncView.as_view(), name='site-admin-sync-meta'),
     path('', include(router.urls)),
 ]

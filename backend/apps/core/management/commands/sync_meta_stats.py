@@ -1,8 +1,10 @@
 import os
 import json
 import html as html_lib
+from datetime import timedelta
 from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
+from django.db.models import Max
 from django.utils import timezone
 from apps.core.models import Brawler, Map
 from apps.brawlers.models import MetaBrawlerStats, MetaMapStats
@@ -10,6 +12,14 @@ from apps.brawlers.models import MetaBrawlerStats, MetaMapStats
 
 class Command(BaseCommand):
     help = "Ingests brawler and map meta statistics from local JSON files (scraped from BrawlPlanet)"
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            "--retention-days",
+            type=int,
+            default=30,
+            help="Delete MetaMapStats/MetaBrawlerStats older than N days (0 to disable).",
+        )
 
     def handle(self, *args, **options):
         self.stdout.write(self.style.NOTICE("Starting meta statistics ingestion from JSON files..."))
@@ -181,6 +191,7 @@ class Command(BaseCommand):
                 ).delete()
 
             to_create_map_stats = []
+            seen_keys = set()
             for map_entry in maps_data:
                 trophy_range = map_entry.get("trophy_range", "1000+")
                 stats = map_entry.get("stats", [])
@@ -200,6 +211,11 @@ class Command(BaseCommand):
                         brawlers_skipped += 1
                         continue
 
+                    dedup_key = (brawler_obj.id, map_obj.id, trophy_range)
+                    if dedup_key in seen_keys:
+                        continue
+                    seen_keys.add(dedup_key)
+
                     to_create_map_stats.append(MetaMapStats(
                         brawler=brawler_obj,
                         map=map_obj,
@@ -211,12 +227,33 @@ class Command(BaseCommand):
                     ))
             
             if to_create_map_stats:
-                MetaMapStats.objects.bulk_create(to_create_map_stats, batch_size=999)
+                MetaMapStats.objects.bulk_create(to_create_map_stats, batch_size=999, ignore_conflicts=True)
                 map_stats_updated = len(to_create_map_stats)
 
         self.stdout.write(self.style.SUCCESS(
             f"Successfully ingested {map_stats_updated} map brawler stats. "
             f"({maps_skipped} maps skipped, {brawlers_skipped} brawler entries skipped)"
         ))
+
+        retention_days = options.get("retention_days", 30)
+        if retention_days and retention_days > 0:
+            cutoff = timezone.now().date() - timedelta(days=retention_days)
+            latest_global = MetaBrawlerStats.objects.aggregate(latest=Max("date"))["latest"]
+            latest_map = MetaMapStats.objects.aggregate(latest=Max("date"))["latest"]
+
+            global_qs = MetaBrawlerStats.objects.filter(date__lt=cutoff)
+            if latest_global:
+                global_qs = global_qs.exclude(date=latest_global)
+            deleted_global, _ = global_qs.delete()
+
+            map_qs = MetaMapStats.objects.filter(date__lt=cutoff)
+            if latest_map:
+                map_qs = map_qs.exclude(date=latest_map)
+            deleted_map, _ = map_qs.delete()
+
+            self.stdout.write(self.style.NOTICE(
+                f"Retention cleanup (>{retention_days}d): deleted {deleted_global} MetaBrawlerStats "
+                f"and {deleted_map} MetaMapStats rows."
+            ))
 
         self.stdout.write(self.style.SUCCESS("Meta statistics ingestion completed successfully!"))
