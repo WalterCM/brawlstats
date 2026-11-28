@@ -120,6 +120,7 @@ function App() {
   const [suggestions, setSuggestions] = useState([]);
   const [popularBrawlerIds, setPopularBrawlerIds] = useState([]);
   const [suggestionActionType, setSuggestionActionType] = useState('pick');
+  const [mobileDraftTab, setMobileDraftTab] = useState('suggestions');
 
   // Post match Logger Modal State
   const [showMatchLogger, setShowMatchLogger] = useState(false);
@@ -1063,14 +1064,16 @@ function App() {
             onClick={() => setShowGlobalFilters(!showGlobalFilters)}
             style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', padding: '6px 12px' }}
           >
-            {showGlobalFilters ? '✕ Close Filters' : '🔍 Filters'}
+            <span>{showGlobalFilters ? '✕' : '🔍'}</span>
+            <span className="hide-on-mobile">{showGlobalFilters ? 'Close Filters' : 'Filters'}</span>
           </button>
           <button 
             className="btn"
             onClick={() => setShowHomeMapBrowser(true)}
             style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', padding: '6px 12px' }}
           >
-            🗺️ Browse Maps
+            <span>🗺️</span>
+            <span className="hide-on-mobile">Browse Maps</span>
           </button>
           <button 
             className="btn btn-primary"
@@ -1078,7 +1081,8 @@ function App() {
             disabled={syncingHistory}
             style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px', padding: '6px 12px' }}
           >
-            {syncingHistory ? '⏳ Syncing...' : '🔄 Sync Battle Log'}
+            <span>{syncingHistory ? '⏳' : '🔄'}</span>
+            <span className="hide-on-mobile">{syncingHistory ? 'Syncing...' : 'Sync Battle Log'}</span>
           </button>
 
           {/* Dynamic User Profile Selector */}
@@ -1097,7 +1101,8 @@ function App() {
               ) : (
                 <span>👤</span>
               )}
-              <span>Player: <strong>{me?.name || currentUser.name}</strong> ▾</span>
+              <span className="hide-on-mobile">Player: <strong>{me?.name || currentUser.name}</strong> ▾</span>
+              <span className="show-on-mobile-inline">▾</span>
             </button>
             
             {showProfileDropdown && (
@@ -1574,8 +1579,26 @@ function App() {
             </div>
           </div>
 
+          {/* Mobile Draft Switcher (Suggestions vs Brawlers) */}
+          <div className="mobile-draft-tabs">
+            <button
+              type="button"
+              className={`mobile-draft-tab-btn ${mobileDraftTab === 'suggestions' ? 'active' : ''}`}
+              onClick={() => setMobileDraftTab('suggestions')}
+            >
+              {suggestionActionType === 'ban' ? '🚫 Ban Suggestions' : '🎯 Pick Suggestions'}
+            </button>
+            <button
+              type="button"
+              className={`mobile-draft-tab-btn ${mobileDraftTab === 'brawlers' ? 'active' : ''}`}
+              onClick={() => setMobileDraftTab('brawlers')}
+            >
+              🔎 All Brawlers
+            </button>
+          </div>
+
           {/* Brawler Selector Grid */}
-          <div className="brawler-selector-container glass-panel">
+          <div className={`brawler-selector-container glass-panel ${mobileDraftTab !== 'brawlers' ? 'mobile-draft-hidden' : ''}`}>
             <div className="filter-controls">
               <input
                 type="text"
@@ -1667,7 +1690,7 @@ function App() {
         </section>
 
         {/* Right Panel: Recommendations Suggestions */}
-        <section className="right-panel glass-panel">
+        <section className={`right-panel glass-panel ${mobileDraftTab !== 'suggestions' ? 'mobile-draft-hidden' : ''}`}>
           <h2>{suggestionActionType === 'ban' ? '🚫 Ban Suggestions' : '🎯 Pick Suggestions'}</h2>
           <p className="suggestions-meta">
             {suggestionActionType === 'ban'
@@ -2102,6 +2125,50 @@ function App() {
         } />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+
+      {/* Mobile Fixed Bottom Navigation */}
+      <nav className="mobile-bottom-nav" aria-label="Mobile Navigation">
+        <button
+          type="button"
+          className={`mobile-nav-item ${location.pathname === '/' || (location.pathname.startsWith('/stats') && !location.pathname.startsWith('/stats/member')) ? 'active' : ''}`}
+          onClick={() => navigate('/')}
+        >
+          <span className="mobile-nav-icon">📊</span>
+          <span>Stats</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-item ${location.pathname === '/draft' ? 'active' : ''}`}
+          onClick={() => enterDraftMode(draftType || 'ranked')}
+        >
+          <span className="mobile-nav-icon">⚔️</span>
+          <span>Draft</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-item ${location.pathname === '/battle-log' ? 'active' : ''}`}
+          onClick={() => navigate('/battle-log')}
+        >
+          <span className="mobile-nav-icon">📜</span>
+          <span>Matches</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-item ${location.pathname.startsWith('/club') || location.pathname.startsWith('/stats/member') ? 'active' : ''}`}
+          onClick={() => navigate('/club')}
+        >
+          <span className="mobile-nav-icon">🛡️</span>
+          <span>Club</span>
+        </button>
+        <button
+          type="button"
+          className={`mobile-nav-item ${location.pathname === '/forum' ? 'active' : ''}`}
+          onClick={() => navigate('/forum')}
+        >
+          <span className="mobile-nav-icon">💬</span>
+          <span>Forum</span>
+        </button>
+      </nav>
 
       <MapSelectorModal
         isOpen={showMapModal}

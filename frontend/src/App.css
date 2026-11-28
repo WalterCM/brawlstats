@@ -3141,3 +3141,156 @@
   border: 1px solid rgba(0, 229, 255, 0.25);
   white-space: nowrap;
 }
+
+/* Mobile-only elements hidden on Desktop */
+.show-on-mobile-inline {
+  display: none;
+}
+
+.mobile-bottom-nav {
+  display: none;
+}
+
+.mobile-draft-tabs {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .app-container {
+    padding: 10px 10px calc(84px + env(safe-area-inset-bottom));
+  }
+
+  .app-header {
+    padding: 10px 12px;
+    gap: 8px;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+  }
+
+  .logo-section h1 {
+    font-size: 1.05rem;
+    line-height: 1.1;
+  }
+
+  .logo-section .subtitle {
+    display: none;
+  }
+
+  .global-navbar {
+    display: none;
+  }
+
+  .hide-on-mobile {
+    display: none;
+  }
+
+  .show-on-mobile-inline {
+    display: inline;
+  }
+
+  .header-actions-group {
+    gap: 6px !important;
+  }
+
+  .header-actions-group .btn {
+    min-height: 40px;
+    padding: 6px 10px !important;
+  }
+
+  .mobile-bottom-nav {
+    display: flex;
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 900;
+    background: rgba(12, 16, 28, 0.96);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border-glass);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    justify-content: space-around;
+    align-items: center;
+  }
+
+  .mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 56px;
+    min-height: 44px;
+    background: none;
+    border: none;
+    color: var(--color-text-muted);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 8px;
+  }
+
+  .mobile-nav-item.active {
+    color: var(--color-ally);
+    background: rgba(0, 229, 255, 0.1);
+  }
+
+  .mobile-nav-icon {
+    font-size: 17px;
+    line-height: 1;
+  }
+
+  /* Draft Mobile Switcher */
+  .mobile-draft-tabs {
+    display: flex;
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .mobile-draft-tab-btn {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 10px;
+    border: 1px solid var(--border-glass);
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--color-text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .mobile-draft-tab-btn.active {
+    background: rgba(0, 229, 255, 0.14);
+    border-color: var(--color-ally);
+    color: var(--color-ally);
+  }
+
+  .mobile-draft-hidden {
+    display: none !important;
+  }
+
+  /* Stats 2x2 KPIs */
+  .kpi-grid {
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 10px !important;
+  }
+
+  /* Prevent iOS/Android auto-zoom on form focus */
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+@media (max-width: 640px) {
+  .teams-draft-area {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .brawler-grid {
+    grid-template-columns: repeat(auto-fill, minmax(68px, 1fr));
+    gap: 8px;
+  }
+}

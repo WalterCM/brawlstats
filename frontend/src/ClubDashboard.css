@@ -1435,3 +1435,32 @@
     align-items: flex-start;
   }
 }
+
+@media (max-width: 768px) {
+  .club-header-banner {
+    padding: 16px;
+    gap: 12px;
+  }
+
+  .club-badge-icon {
+    font-size: 2.2rem;
+  }
+
+  .club-title {
+    font-size: 1.4rem;
+  }
+
+  .senior-candidates-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .roster-item > div {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .roster-pill-btn {
+    min-height: 38px;
+    padding: 6px 12px;
+  }
+}
