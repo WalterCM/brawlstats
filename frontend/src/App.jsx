@@ -121,6 +121,7 @@ function App() {
   const [popularBrawlerIds, setPopularBrawlerIds] = useState([]);
   const [suggestionActionType, setSuggestionActionType] = useState('pick');
   const [mobileDraftTab, setMobileDraftTab] = useState('suggestions');
+  const [showMobileMenu, setShowMobileMenu] = useState(false);
 
   // Post match Logger Modal State
   const [showMatchLogger, setShowMatchLogger] = useState(false);
@@ -1019,9 +1020,19 @@ function App() {
 
       {/* Header */}
       <header className="app-header glass-panel">
-        <div className="logo-section" style={{ cursor: 'pointer' }} onClick={() => navigate('/')}>
-          <h1>BRAWL STATS</h1>
-          <p className="subtitle">Game Hub & Analytics</p>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+          <button
+            type="button"
+            className="btn mobile-menu-btn"
+            aria-label="Toggle navigation menu"
+            onClick={() => setShowMobileMenu(!showMobileMenu)}
+          >
+            {showMobileMenu ? '✕' : '☰'}
+          </button>
+          <div className="logo-section" style={{ cursor: 'pointer', minWidth: 0 }} onClick={() => { navigate('/'); setShowMobileMenu(false); }}>
+            <h1>BRAWL STATS</h1>
+            <p className="subtitle">Game Hub & Analytics</p>
+          </div>
         </div>
 
         <nav className="global-navbar">
@@ -1154,6 +1165,59 @@ function App() {
           </div>
         </div>
         {showGlobalFilters && <GlobalFilterBar minNormalTrophies={minNormalTrophies} containerRef={filterBarRef} />}
+        {showMobileMenu && (
+          <nav className="mobile-drawer-menu" aria-label="Mobile Navigation">
+            <button
+              type="button"
+              className={`mobile-drawer-item ${location.pathname === '/' || (location.pathname.startsWith('/stats') && !location.pathname.startsWith('/stats/member')) ? 'active' : ''}`}
+              onClick={() => { navigate('/'); setShowMobileMenu(false); }}
+            >
+              📊 My Stats
+            </button>
+            <button
+              type="button"
+              className={`mobile-drawer-item ${location.pathname === '/draft' ? 'active' : ''}`}
+              onClick={() => { enterDraftMode(draftType || 'ranked'); setShowMobileMenu(false); }}
+            >
+              ⚔️ Draft Assistant
+            </button>
+            <button
+              type="button"
+              className={`mobile-drawer-item ${location.pathname === '/battle-log' ? 'active' : ''}`}
+              onClick={() => { navigate('/battle-log'); setShowMobileMenu(false); }}
+            >
+              📜 Battle Log
+            </button>
+            <button
+              type="button"
+              className={`mobile-drawer-item ${location.pathname.startsWith('/club') && location.pathname !== '/club/link' ? 'active' : ''}`}
+              onClick={() => { navigate('/club'); setShowMobileMenu(false); }}
+            >
+              🛡️ My Club
+            </button>
+            <button
+              type="button"
+              className={`mobile-drawer-item ${location.pathname === '/forum' ? 'active' : ''}`}
+              onClick={() => { navigate('/forum'); setShowMobileMenu(false); }}
+            >
+              💬 Forum
+            </button>
+            <button
+              type="button"
+              className={`mobile-drawer-item ${location.pathname === '/club/link' ? 'active' : ''}`}
+              onClick={() => { navigate('/club/link'); setShowMobileMenu(false); }}
+            >
+              🔗 Vincular Cuenta
+            </button>
+            <button
+              type="button"
+              className="mobile-drawer-item"
+              onClick={() => { setShowHomeMapBrowser(true); setShowMobileMenu(false); }}
+            >
+              🗺️ Browse Maps
+            </button>
+          </nav>
+        )}
       </header>
 
       {/* Test / Dev Triggers (Hidden in UI, used for unit tests) */}
@@ -2125,50 +2189,6 @@ function App() {
         } />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
-
-      {/* Mobile Fixed Bottom Navigation */}
-      <nav className="mobile-bottom-nav" aria-label="Mobile Navigation">
-        <button
-          type="button"
-          className={`mobile-nav-item ${location.pathname === '/' || (location.pathname.startsWith('/stats') && !location.pathname.startsWith('/stats/member')) ? 'active' : ''}`}
-          onClick={() => navigate('/')}
-        >
-          <span className="mobile-nav-icon">📊</span>
-          <span>Stats</span>
-        </button>
-        <button
-          type="button"
-          className={`mobile-nav-item ${location.pathname === '/draft' ? 'active' : ''}`}
-          onClick={() => enterDraftMode(draftType || 'ranked')}
-        >
-          <span className="mobile-nav-icon">⚔️</span>
-          <span>Draft</span>
-        </button>
-        <button
-          type="button"
-          className={`mobile-nav-item ${location.pathname === '/battle-log' ? 'active' : ''}`}
-          onClick={() => navigate('/battle-log')}
-        >
-          <span className="mobile-nav-icon">📜</span>
-          <span>Matches</span>
-        </button>
-        <button
-          type="button"
-          className={`mobile-nav-item ${location.pathname.startsWith('/club') || location.pathname.startsWith('/stats/member') ? 'active' : ''}`}
-          onClick={() => navigate('/club')}
-        >
-          <span className="mobile-nav-icon">🛡️</span>
-          <span>Club</span>
-        </button>
-        <button
-          type="button"
-          className={`mobile-nav-item ${location.pathname === '/forum' ? 'active' : ''}`}
-          onClick={() => navigate('/forum')}
-        >
-          <span className="mobile-nav-icon">💬</span>
-          <span>Forum</span>
-        </button>
-      </nav>
 
       <MapSelectorModal
         isOpen={showMapModal}

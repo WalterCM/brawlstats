@@ -3147,7 +3147,11 @@
   display: none;
 }
 
-.mobile-bottom-nav {
+.mobile-menu-btn {
+  display: none;
+}
+
+.mobile-drawer-menu {
   display: none;
 }
 
@@ -3157,14 +3161,38 @@
 
 @media (max-width: 768px) {
   .app-container {
-    padding: 10px 10px calc(84px + env(safe-area-inset-bottom));
+    width: 100%;
+    max-width: 100%;
+    padding: 10px 12px 28px;
+    gap: 14px;
+    overflow-x: hidden;
+  }
+
+  .app-container > *,
+  .stats-dashboard-container,
+  .club-page-wrapper,
+  .battle-log-card,
+  .dashboard-section,
+  .glass-panel {
+    min-width: 0;
+    max-width: 100%;
   }
 
   .app-header {
+    top: 8px;
     padding: 10px 12px;
     gap: 8px;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: space-between;
+  }
+
+  .mobile-menu-btn {
+    display: inline-flex;
+    min-width: 42px;
+    min-height: 42px;
+    padding: 6px 10px !important;
+    font-size: 18px;
+    line-height: 1;
   }
 
   .logo-section h1 {
@@ -3197,47 +3225,37 @@
     padding: 6px 10px !important;
   }
 
-  .mobile-bottom-nav {
-    display: flex;
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    z-index: 900;
-    background: rgba(12, 16, 28, 0.96);
-    backdrop-filter: blur(14px);
-    border-top: 1px solid var(--border-glass);
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
-    justify-content: space-around;
-    align-items: center;
-  }
-
-  .mobile-nav-item {
+  .mobile-drawer-menu {
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    min-width: 56px;
+    width: 100%;
+    gap: 6px;
+    padding-top: 10px;
+    margin-top: 6px;
+    border-top: 1px solid var(--border-glass);
+  }
+
+  .mobile-drawer-item {
+    width: 100%;
     min-height: 44px;
-    background: none;
-    border: none;
-    color: var(--color-text-muted);
-    font-size: 11px;
-    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--color-text-main);
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
     cursor: pointer;
-    padding: 4px 6px;
-    border-radius: 8px;
   }
 
-  .mobile-nav-item.active {
+  .mobile-drawer-item.active {
+    background: rgba(0, 229, 255, 0.14);
+    border-color: rgba(0, 229, 255, 0.35);
     color: var(--color-ally);
-    background: rgba(0, 229, 255, 0.1);
-  }
-
-  .mobile-nav-icon {
-    font-size: 17px;
-    line-height: 1;
   }
 
   /* Draft Mobile Switcher */
@@ -3254,7 +3272,7 @@
     border: 1px solid var(--border-glass);
     background: rgba(255, 255, 255, 0.04);
     color: var(--color-text-muted);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
   }
@@ -3269,10 +3287,31 @@
     display: none !important;
   }
 
-  /* Stats 2x2 KPIs */
+  .dashboard-section,
+  .battle-log-card {
+    padding: 14px;
+  }
+
   .kpi-grid {
-    grid-template-columns: repeat(2, 1fr) !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 10px !important;
+  }
+
+  .kpi-card {
+    padding: 12px !important;
+    gap: 10px !important;
+    min-width: 0;
+  }
+
+  .kpi-icon-wrapper {
+    width: 36px !important;
+    height: 36px !important;
+    font-size: 16px !important;
+    flex-shrink: 0;
+  }
+
+  .kpi-value {
+    font-size: 1.35rem !important;
   }
 
   /* Prevent iOS/Android auto-zoom on form focus */
@@ -3280,6 +3319,12 @@
   select,
   textarea {
     font-size: 16px !important;
+  }
+}
+
+@media (max-width: 480px) {
+  .kpi-grid {
+    grid-template-columns: 1fr !important;
   }
 }
 
