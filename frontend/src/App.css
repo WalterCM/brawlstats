@@ -3287,16 +3287,27 @@
     display: none !important;
   }
 
+  .dashboard-main-grid,
+  .dashboard-main-grid > *,
+  .stats-dashboard-container,
+  .stats-dashboard-container > * {
+    width: 100%;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+
+  .table-wrapper {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
   .dashboard-section,
   .battle-log-card {
     padding: 14px;
     width: 100%;
-    overflow-x: hidden;
-  }
-
-  .stats-dashboard-container {
-    width: 100%;
-    max-width: 100%;
+    min-width: 0;
     overflow-x: hidden;
   }
 
