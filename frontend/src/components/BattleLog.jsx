@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { api } from '../services/api';
+import { useFilters } from '../context/FilterContext';
+import { filterByTimeRange, filterByLevel } from '../utils/matchFilters';
 import { getMapName, getBrawlerName, getBrawlerAvatar, getModeIcon, getRankById, getRankIconUrl, getMapImage } from '../utils/helpers';
 import MatchTeamsBanner from './MatchTeamsBanner';
 
@@ -15,11 +17,32 @@ export default function BattleLog({
   onMapClick,
   onModeClick
 }) {
+  const {
+    selectedMode,
+    selectedDraftType,
+    selectedClass,
+    timeRange,
+    levelMin,
+    levelMax,
+    selectedTiers,
+    resetFilters,
+  } = useFilters();
+
   const [searchQuery, setSearchQuery] = useState('');
   const [ratingMatchId, setRatingMatchId] = useState(null);
   const [linkingMatchId, setLinkingMatchId] = useState(null);
-  const [currentPage, setCurrentPage] = useState(1);
   const matchesPerPage = 3;
+
+  const filterKey = `${selectedMode}|${selectedDraftType}|${selectedClass}|${timeRange}|${levelMin}|${levelMax}|${selectedTiers.join(',')}`;
+  const [pagination, setPagination] = useState({ page: 1, key: filterKey });
+  const currentPage = pagination.key === filterKey ? pagination.page : 1;
+  const setCurrentPage = (updater) => {
+    setPagination(prev => {
+      const basePage = prev.key === filterKey ? prev.page : 1;
+      const nextPage = typeof updater === 'function' ? updater(basePage) : updater;
+      return { page: nextPage, key: filterKey };
+    });
+  };
 
   const handleSavePerceptionInline = async (matchId, rivalId, value) => {
     try {
@@ -59,11 +82,47 @@ export default function BattleLog({
     }
   };
 
-  const filteredMatches = matches.filter(m => {
-    if (!searchQuery) return true;
-    const bName = getBrawlerName(brawlers, m.my_brawler_id).toLowerCase();
-    return bName.includes(searchQuery.toLowerCase());
-  });
+  const brawlerClassById = useMemo(() => {
+    const map = {};
+    for (const b of brawlers) {
+      map[String(b.id)] = b.class_name || '';
+    }
+    return map;
+  }, [brawlers]);
+
+  const hasActiveGlobalFilters = (
+    selectedMode !== 'All' ||
+    selectedDraftType !== 'All' ||
+    selectedClass !== 'All' ||
+    timeRange !== 'all' ||
+    levelMin !== null ||
+    levelMax !== null ||
+    selectedTiers.length > 0
+  );
+
+  const filteredMatches = useMemo(() => {
+    let result = matches;
+    if (selectedMode !== 'All') {
+      result = result.filter(m => m.mode === selectedMode);
+    }
+    if (selectedDraftType !== 'All') {
+      result = result.filter(m => (m.draft_type || 'normal').toLowerCase() === selectedDraftType.toLowerCase());
+    }
+    if (selectedClass !== 'All') {
+      result = result.filter(m => brawlerClassById[String(m.my_brawler_id)] === selectedClass);
+    }
+    result = filterByTimeRange(result, timeRange);
+    result = filterByLevel(
+      result,
+      selectedDraftType !== 'All' ? selectedDraftType.toLowerCase() : null,
+      { levelMin, levelMax, selectedTiers }
+    );
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(m => getBrawlerName(brawlers, m.my_brawler_id).toLowerCase().includes(q));
+    }
+    return result;
+  }, [matches, brawlers, brawlerClassById, selectedMode, selectedDraftType, selectedClass, timeRange, levelMin, levelMax, selectedTiers, searchQuery]);
 
   const totalPages = Math.max(1, Math.ceil(filteredMatches.length / matchesPerPage));
   const activePage = Math.min(currentPage, totalPages);
@@ -97,6 +156,29 @@ export default function BattleLog({
       </div>
 
       <div className="match-list" style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '16px', maxHeight: 'none', overflowY: 'visible', paddingRight: '5px' }}>
+        {paginatedMatches.length === 0 && (
+          <div style={{ padding: '32px 20px', textAlign: 'center', color: 'var(--text-secondary)', border: '1px dashed var(--border-glass)', borderRadius: '12px' }}>
+            <p style={{ margin: '0 0 12px', fontSize: '14px' }}>
+              {matches.length === 0
+                ? 'No matches recorded yet.'
+                : 'No matches match the active filters.'}
+            </p>
+            {(hasActiveGlobalFilters || searchQuery) && (
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  resetFilters();
+                  setSearchQuery('');
+                  setCurrentPage(1);
+                }}
+                style={{ fontSize: '12px', padding: '6px 14px' }}
+              >
+                Clear Filters
+              </button>
+            )}
+          </div>
+        )}
         {paginatedMatches.map((m) => {
           const isRatingOpen = ratingMatchId === m.id;
           const enemyPicks = m.draft_events?.filter(e => e.team === 'enemy' && e.type === 'pick') || [];

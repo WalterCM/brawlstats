@@ -4,6 +4,8 @@ import { MemoryRouter } from 'react-router-dom'
 import { FilterProvider } from '../context/FilterContext'
 import userEvent from '@testing-library/user-event'
 import App from '../App'
+import BattleLog from '../components/BattleLog'
+import GlobalFilterBar from '../components/GlobalFilterBar'
 
 const AllProviders = ({ children }) => (
   <MemoryRouter>
@@ -641,5 +643,48 @@ describe('Map Selector', () => {
     await userEvent.type(searchInput, 'Brawl')
     expect(modal.getByText('Brawl Ball Map')).toBeInTheDocument()
     expect(modal.queryByText('Gem Grab Map')).not.toBeInTheDocument()
+  })
+})
+
+describe('BattleLog Global & Time Filters', () => {
+  it('filters BattleLog matches by selected timeRange', async () => {
+    const now = Date.now()
+    const recentIso = new Date(now - 2 * 60 * 60 * 1000).toISOString() // 2h ago
+    const oldIso = new Date(now - 10 * 24 * 60 * 60 * 1000).toISOString() // 10d ago
+    const brawlers = [
+      { id: '16000000', name: 'Shelly', class_name: 'Damage Dealer', image_url: '/shelly.png' },
+      { id: '16000001', name: 'Colt', class_name: 'Marksman', image_url: '/colt.png' },
+    ]
+    const allMaps = [
+      { id: 'm1', name: 'Gem Grab Map', mode: 'Gem Grab', image_url: '/gem_map.png', is_ranked: true },
+    ]
+    const matches = [
+      {
+        id: 101, map_id: 'm1', mode: 'Gem Grab', result: 'victory', draft_type: 'ranked',
+        my_brawler_id: '16000000', date: recentIso, my_brawler_trophies: 500, draft_events: [],
+      },
+      {
+        id: 102, map_id: 'm1', mode: 'Gem Grab', result: 'defeat', draft_type: 'ranked',
+        my_brawler_id: '16000001', date: oldIso, my_brawler_trophies: 600, draft_events: [],
+      },
+    ]
+
+    render(
+      <>
+        <GlobalFilterBar minNormalTrophies={750} />
+        <BattleLog matches={matches} brawlers={brawlers} allMaps={allMaps} />
+      </>
+    )
+
+    expect(screen.getByText('Shelly')).toBeInTheDocument()
+    expect(screen.getByText('Colt')).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: '1d' }))
+    expect(screen.getByText('Shelly')).toBeInTheDocument()
+    expect(screen.queryByText('Colt')).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'All' }))
+    expect(screen.getByText('Shelly')).toBeInTheDocument()
+    expect(screen.getByText('Colt')).toBeInTheDocument()
   })
 })

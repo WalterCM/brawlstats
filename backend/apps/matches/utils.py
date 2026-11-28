@@ -1,11 +1,25 @@
 import re
 import os
+from datetime import datetime, timezone as dt_timezone
 import requests
 from django.conf import settings
 from django.db import transaction
+from django.utils import timezone
 from apps.core.models import Map, Brawler
 from apps.matches.models import Match, DraftEvent, SyncLog
 from apps.drafting.views import resolve_battle_teams
+
+
+def parse_battle_time(battle_time):
+    """Parse Brawl Stars API battleTime (e.g. '20261127T183045.000Z') into a UTC-aware datetime."""
+    if not battle_time or not isinstance(battle_time, str):
+        return None
+    for fmt in ('%Y%m%dT%H%M%S.%fZ', '%Y%m%dT%H%M%SZ'):
+        try:
+            return datetime.strptime(battle_time, fmt).replace(tzinfo=dt_timezone.utc)
+        except ValueError:
+            continue
+    return None
 
 def ingest_player_matches(player):
     api_key = os.getenv('BRAWL_STARS_API_KEY')
@@ -126,6 +140,7 @@ def ingest_player_matches(player):
                     mode=db_map.mode,
                     result=result,
                     draft_type=draft_type,
+                    date=parse_battle_time(battle_time) or timezone.now(),
                     my_brawler_trophies=my_brawler_trophies,
                     is_star_player=is_star_player,
                 )

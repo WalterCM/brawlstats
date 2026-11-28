@@ -1,10 +1,12 @@
 import re
 from django.conf import settings
+from django.utils import timezone
 from rest_framework import viewsets, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from apps.matches.models import Match
 from apps.matches.serializers import MatchSerializer
+from apps.matches.utils import parse_battle_time
 from apps.core.permissions import IsSupabaseAuthenticated
 
 class MatchViewSet(viewsets.ModelViewSet):
@@ -99,6 +101,7 @@ class MatchViewSet(viewsets.ModelViewSet):
                                 mode=mode or db_map.mode,
                                 result=result,
                                 draft_type=draft_type,
+                                date=parse_battle_time(api_match_id) or timezone.now(),
                                 series_api_match_id=series_id,
                                 my_brawler_trophies=my_brawler_trophies,
                                 is_star_player=is_star_player,
@@ -285,6 +288,9 @@ class MatchViewSet(viewsets.ModelViewSet):
             
             match.api_match_id = first_battle_time
             match.series_api_match_id = first_battle_time
+            parsed_first_date = parse_battle_time(first_battle_time)
+            if parsed_first_date:
+                match.date = parsed_first_date
             match.result = 'victory' if raw_result == 'victory' else 'defeat'
             if my_brawler_data:
                 match.my_brawler_trophies = my_brawler_data.get('trophies')
@@ -316,6 +322,7 @@ class MatchViewSet(viewsets.ModelViewSet):
                     mode=match.mode,
                     draft_type=match.draft_type,
                     result='victory' if extra_raw_result == 'victory' else 'defeat',
+                    date=parse_battle_time(extra_battle_time) or timezone.now(),
                     api_match_id=extra_battle_time,
                     series_api_match_id=first_battle_time,
                     my_brawler_trophies=extra_trophies,
@@ -532,6 +539,7 @@ class MatchViewSet(viewsets.ModelViewSet):
                     mode=b['mode'],
                     result=b['result'],
                     draft_type=b['draft_type'],
+                    date=parse_battle_time(b['battle_time']) or timezone.now(),
                     my_brawler_trophies=b['trophies'],
                     is_star_player=b['is_star_player'],
                 )

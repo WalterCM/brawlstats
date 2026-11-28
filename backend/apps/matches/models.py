@@ -1,4 +1,5 @@
 from django.db import models
+from django.utils import timezone
 from apps.core.models import Player, Brawler, Map
 
 class Match(models.Model):
@@ -8,7 +9,7 @@ class Match(models.Model):
     mode = models.CharField(max_length=100)
     result = models.CharField(max_length=20)
     draft_type = models.CharField(max_length=20, default='normal')
-    date = models.DateTimeField(auto_now_add=True)
+    date = models.DateTimeField(default=timezone.now)
     api_match_id = models.CharField(max_length=100, null=True, blank=True)
     series_api_match_id = models.CharField(max_length=100, null=True, blank=True)
     my_brawler_trophies = models.IntegerField(null=True, blank=True)
